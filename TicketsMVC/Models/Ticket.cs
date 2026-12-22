@@ -20,5 +20,8 @@ namespace TicketsMVC.Models
         // ESTADO INICIAL DEL TICKET POR DEFECTO
         public string Estado { get; set; } = "Abierto";
         public string Prioridad { get; set; } = "Baja";
+
+        // ID del usuario de Identity que creo el ticket
+        public string UsuarioId { get; set; } = string.Empty;
     }
 }
