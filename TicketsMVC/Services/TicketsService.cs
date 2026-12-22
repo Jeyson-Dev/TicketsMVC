@@ -23,11 +23,22 @@ namespace TicketsMVC.Services
             await _context.SaveChangesAsync();
         }
 
-        // ACTUALIZA UN TICKET EXISTENTE
-        public async Task EditarTicketAsync(Ticket ticket)
+        // ACTUALIZA UN TICKET EXISTENTE (DEVUELVE false SI NO EXISTE)
+        // Solo se copian los campos editables: UsuarioId y FechaCreacion no cambian
+        public async Task<bool> EditarTicketAsync(Ticket ticket)
         {
-            _context.Tickets.Update(ticket);
+            var existente = await _context.Tickets.FindAsync(ticket.Id);
+            if (existente == null)
+            {
+                return false;
+            }
+
+            existente.Titulo = ticket.Titulo;
+            existente.Descripcion = ticket.Descripcion;
+            existente.Prioridad = ticket.Prioridad;
+            existente.Estado = ticket.Estado;
             await _context.SaveChangesAsync();
+            return true;
         }
 
         // ELIMINA UN TICKET SI EXISTE
