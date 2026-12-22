@@ -1,0 +1,54 @@
+﻿@page
+@* PAGINA DE LOGIN GENERADA CON SCAFFOLDING Y REDISEÑADA *@
+@* LA LOGICA (VALIDAR CORREO Y CONTRASEÑA) ESTA EN Login.cshtml.cs *@
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<!-- tk-auth: RECUADRO CENTRADO Y ANGOSTO PARA FORMULARIOS DE ACCESO -->
+<div class="tk-auth">
+    <div class="tk-card tk-card-body">
+        <h1 class="h3 mb-1">Iniciar sesión</h1>
+        <p class="text-secondary mb-4">Accede para gestionar tus tickets.</p>
+
+        <!-- EL FORMULARIO SE ENVIA A OnPostAsync DE LoginModel -->
+        <form id="account" method="post">
+            <!-- AQUI APARECE "Correo o contraseña incorrectos." SI FALLA EL LOGIN -->
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <!-- form-floating: LA ETIQUETA EMPIEZA DENTRO DEL CAMPO Y SUBE AL ESCRIBIR -->
+            <!-- (necesita placeholder para funcionar, aunque no se vea) -->
+            <div class="form-floating mb-3">
+                <!-- autocomplete="username": EL NAVEGADOR PUEDE SUGERIR EL CORREO GUARDADO -->
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nombre@empresa.com" />
+                <label asp-for="Input.Email">Correo electrónico</label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <!-- autocomplete="current-password": PERMITE USAR EL GESTOR DE CONTRASEÑAS -->
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="contraseña" />
+                <label asp-for="Input.Password">Contraseña</label>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            <!-- RECORDARME: LA SESION SIGUE ABIERTA AUNQUE SE CIERRE EL NAVEGADOR -->
+            <div class="form-check mb-4">
+                <input class="form-check-input" asp-for="Input.RememberMe" />
+                <label class="form-check-label" asp-for="Input.RememberMe">Recordarme</label>
+            </div>
+            <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Entrar</button>
+        </form>
+
+        <!-- ENLACE AL REGISTRO; returnUrl CONSERVA LA PAGINA A LA QUE QUERIA IR EL USUARIO -->
+        <p class="text-center text-secondary small mt-4 mb-0">
+            ¿No tienes cuenta? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Regístrate</a>
+        </p>
+    </div>
+</div>
+
+<!-- VALIDACION EN EL NAVEGADOR -->
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
