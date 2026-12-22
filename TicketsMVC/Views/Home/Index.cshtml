@@ -1,8 +1,87 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<TicketsMVC.Models.Ticket>
+@* EL CONTROLADOR ENVIA LOS TICKETS QUE EL USUARIO PUEDE VER (LISTA VACIA SI NO HAY SESION) *@
+@{
+    ViewData["Title"] = "Inicio";
+
+    bool conSesion = User.Identity?.IsAuthenticated == true;
+    bool esAdmin = User.IsInRole("Admin");
+
+    // LOS 5 TICKETS MAS RECIENTES (CAMBIA EL 5 PARA MOSTRAR MAS O MENOS)
+    var recientes = Model.OrderByDescending(t => t.FechaCreacion).Take(5).ToList();
+
+    // MISMA REGLA DE CLASES QUE EN Tickets/Index: "En Progreso" -> "tk-status-en-progreso"
+    string ClaseEstado(string estado) => "tk-status-" + estado.ToLower().Replace(" ", "-");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (!conSesion)
+{
+    <!-- ===== SIN SESION: BIENVENIDA SENCILLA Y ACCESO ===== -->
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="tk-card tk-card-body">
+                <h1 class="h3">Mesa de ayuda</h1>
+                <p class="text-secondary">
+                    Reporta incidencias y consulta su estado. Inicia sesión con tu cuenta
+                    o regístrate si es la primera vez que entras.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Iniciar sesión</a>
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light">Crear cuenta</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- ===== CON SESION: RESUMEN Y TICKETS RECIENTES ===== -->
+    <div class="tk-page-header">
+        <div>
+            <h1>Inicio</h1>
+            <p>@(esAdmin ? "Resumen de todos los tickets del sistema." : "Resumen de tus tickets.")</p>
+        </div>
+        <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">Nuevo ticket</a>
+    </div>
+
+    <!-- FRANJA DE RESUMEN: UN RECUADRO DIVIDIDO EN 4 (ver .tk-stats en site.css) -->
+    <div class="tk-stats">
+        <div class="tk-stat"><div class="tk-stat-label">Total</div><div class="tk-stat-value">@Model.Count</div></div>
+        <div class="tk-stat"><div class="tk-stat-label">Abiertos</div><div class="tk-stat-value">@Model.Count(t => t.Estado == "Abierto")</div></div>
+        <div class="tk-stat"><div class="tk-stat-label">En progreso</div><div class="tk-stat-value">@Model.Count(t => t.Estado == "En Progreso")</div></div>
+        <div class="tk-stat"><div class="tk-stat-label">Cerrados</div><div class="tk-stat-value">@Model.Count(t => t.Estado == "Cerrado")</div></div>
+    </div>
+
+    <!-- TICKETS RECIENTES -->
+    <div class="tk-card">
+        <div class="tk-card-header">
+            <h2>Recientes</h2>
+            <a asp-controller="Tickets" asp-action="Index" class="small">Ver todos</a>
+        </div>
+
+        @if (recientes.Count == 0)
+        {
+            <!-- ESTADO VACIO -->
+            <div class="tk-empty">
+                <h2>Aún no hay tickets</h2>
+                <p class="mb-0">Cuando se reporte una incidencia aparecerá aquí.</p>
+            </div>
+        }
+        else
+        {
+            <!-- CADA FILA ES UN ENLACE AL LISTADO COMPLETO -->
+            <ul class="tk-list">
+                @foreach (var t in recientes)
+                {
+                    <li>
+                        <a asp-controller="Tickets" asp-action="Index">
+                            <span class="tk-id">#@t.Id.ToString("D4")</span>
+                            <span class="tk-list-title">@t.Titulo</span>
+                            <span class="tk-priority tk-priority-@t.Prioridad.ToLower() d-none d-sm-inline-flex">@t.Prioridad</span>
+                            <span class="tk-status @ClaseEstado(t.Estado)">@t.Estado</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}
