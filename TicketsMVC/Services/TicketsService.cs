@@ -15,5 +15,12 @@ namespace TicketsMVC.Services
 
         public async Task<List<Ticket>> ObtenerTicketsAsync() => await _context.Tickets.ToListAsync();
         public async Task<Ticket?> ObtenerTicketPorIdAsync(int id) => await _context.Tickets.FindAsync(id);
+
+        // GUARDA UN NUEVO TICKET EN LA BASE DE DATOS
+        public async Task CrearTicketAsync(Ticket ticket)
+        {
+            _context.Tickets.Add(ticket);
+            await _context.SaveChangesAsync();
+        }
     }
 }
