@@ -37,10 +37,47 @@
 					<td>@ticket.FechaCreacion.ToShortDateString()</td>
 					<td>
 						<a asp-controller="Tickets" asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-sm btn-warning">Editar</a>
-						<a asp-controller="Tickets" asp-action="Delete" asp-route-id="@ticket.Id" class="btn btn-sm btn-danger">Eliminar</a>
+						<button type="button" class="btn btn-sm btn-danger"
+								data-bs-toggle="modal" data-bs-target="#modalEliminar"
+								data-id="@ticket.Id" data-titulo="@ticket.Titulo">
+							Eliminar
+						</button>
 					</td>
 				</tr>
 			}
 		</tbody>
 	</table>
-</div>  
+
+	<!-- MODAL DE CONFIRMACION PARA ELIMINAR -->
+	<div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="modalEliminarLabel">Confirmar eliminación</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+				</div>
+				<div class="modal-body">
+					¿Está seguro de que quiere eliminar el ticket <strong id="tituloEliminar"></strong>?
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+					<form asp-controller="Tickets" asp-action="Delete" method="post">
+						<input type="hidden" name="id" id="idEliminar" />
+						<button type="submit" class="btn btn-danger">Eliminar</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		// PASA EL ID Y EL TITULO DEL TICKET AL MODAL CUANDO SE ABRE
+		document.getElementById('modalEliminar').addEventListener('show.bs.modal', function (e) {
+			const boton = e.relatedTarget;
+			document.getElementById('idEliminar').value = boton.dataset.id;
+			document.getElementById('tituloEliminar').textContent = boton.dataset.titulo;
+		});
+	</script>
+}
