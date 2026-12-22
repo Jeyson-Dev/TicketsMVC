@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TicketsMVC.Data;
+using TicketsMVC.Models;
 using TicketsMVC.Services;
 
 namespace TicketsMVC.Controllers
@@ -22,16 +22,25 @@ namespace TicketsMVC.Controllers
             return View(tickets);
         }
 
+        // MUESTRA EL FORMULARIO VACIO
         public IActionResult Create()
         {
             return View();
         }
 
+        // RECIBE LOS DATOS DEL FORMULARIO Y GUARDA EL TICKET
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create()
+        public async Task<IActionResult> Create(Ticket ticket)
         {
-            return View();
+            // SI HAY ERRORES DE VALIDACION, VOLVEMOS AL FORMULARIO CON LOS DATOS
+            if (!ModelState.IsValid)
+            {
+                return View(ticket);
+            }
+
+            await _service.CrearTicketAsync(ticket);
+            return RedirectToAction(nameof(Index));
         }
 
     }
