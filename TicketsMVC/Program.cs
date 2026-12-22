@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TicketsMVC.Data;
+using TicketsMVC.Services;
 
 namespace TicketsMVC
 {
@@ -13,6 +14,7 @@ namespace TicketsMVC
             builder.Services.AddControllersWithViews();
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddScoped<TicketsService>();
 
             var app = builder.Build();
 
