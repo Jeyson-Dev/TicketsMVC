@@ -36,12 +36,17 @@
 					<td>@ticket.Estado</td>
 					<td>@ticket.FechaCreacion.ToShortDateString()</td>
 					<td>
-						<a asp-controller="Tickets" asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-sm btn-warning">Editar</a>
-						<button type="button" class="btn btn-sm btn-danger"
-								data-bs-toggle="modal" data-bs-target="#modalEliminar"
-								data-id="@ticket.Id" data-titulo="@ticket.Titulo">
-							Eliminar
-						</button>
+						@if (User.IsInRole("Admin"))
+						{
+							<a asp-controller="Tickets" asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-sm btn-warning">Editar</a>
+
+							<button type="button" class="btn btn-sm btn-danger"
+									data-bs-toggle="modal" data-bs-target="#modalEliminar"
+									data-id="@ticket.Id" data-titulo="@ticket.Titulo">
+								Eliminar
+							</button>
+						}
+						
 					</td>
 				</tr>
 			}
