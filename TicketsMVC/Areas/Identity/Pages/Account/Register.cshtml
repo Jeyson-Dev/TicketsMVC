@@ -1,67 +1,54 @@
 ﻿@page
+@* PAGINA DE REGISTRO GENERADA CON SCAFFOLDING Y REDISEÑADA *@
+@* LA LOGICA (CREAR USUARIO Y ASIGNAR ROL "User") ESTA EN Register.cshtml.cs *@
 @model RegisterModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Crear cuenta";
 }
 
-<h1>@ViewData["Title"]</h1>
+<!-- tk-auth: RECUADRO CENTRADO Y ANGOSTO PARA FORMULARIOS DE ACCESO -->
+<div class="tk-auth">
+    <div class="tk-card tk-card-body">
+        <h1 class="h3 mb-1">Crear cuenta</h1>
+        <p class="text-secondary mb-4">Regístrate para reportar y seguir tus tickets.</p>
 
-<div class="row">
-    <div class="col-md-4">
+        <!-- EL FORMULARIO SE ENVIA A OnPostAsync DE RegisterModel -->
         <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <!-- ERRORES DE IDENTITY (EJ.: CORREO YA REGISTRADO, CONTRASEÑA MUY CORTA) -->
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <!-- CORREO (SE USA TAMBIEN COMO NOMBRE DE USUARIO) -->
             <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nombre@empresa.com" />
+                <label asp-for="Input.Email">Correo electrónico</label>
                 <span asp-validation-for="Input.Email" class="text-danger"></span>
             </div>
+
+            <!-- CONTRASEÑA (MINIMO 8 CARACTERES, SEGUN Program.cs) -->
+            <!-- autocomplete="new-password": EL NAVEGADOR PUEDE SUGERIR UNA CONTRASEÑA SEGURA -->
             <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="contraseña" />
+                <label asp-for="Input.Password">Contraseña</label>
                 <span asp-validation-for="Input.Password" class="text-danger"></span>
             </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+
+            <!-- CONFIRMACION: DEBE SER IGUAL A LA CONTRASEÑA ([Compare] EN EL MODELO) -->
+            <div class="form-floating mb-4">
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="contraseña" />
+                <label asp-for="Input.ConfirmPassword">Confirmar contraseña</label>
                 <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
             </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Crear cuenta</button>
         </form>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
-                    </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
-                        </div>
-                    </form>
-                }
-            }
-        </section>
+
+        <!-- ENLACE AL LOGIN PARA QUIEN YA TIENE CUENTA -->
+        <p class="text-center text-secondary small mt-4 mb-0">
+            ¿Ya tienes cuenta? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Inicia sesión</a>
+        </p>
     </div>
 </div>
 
+<!-- VALIDACION EN EL NAVEGADOR -->
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
