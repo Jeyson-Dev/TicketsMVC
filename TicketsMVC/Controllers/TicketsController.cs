@@ -86,7 +86,11 @@ namespace TicketsMVC.Controllers
                 return View(ticket);
             }
 
-            await _service.EditarTicketAsync(ticket);
+            // SI EL TICKET YA NO EXISTE, RESPONDEMOS 404
+            if (!await _service.EditarTicketAsync(ticket))
+            {
+                return NotFound();
+            }
             return RedirectToAction(nameof(Index));
         }
 
