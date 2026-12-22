@@ -14,5 +14,6 @@ namespace TicketsMVC.Services
         }
 
         public async Task<List<Ticket>> ObtenerTicketsAsync() => await _context.Tickets.ToListAsync();
+        public async Task<Ticket?> ObtenerTicketPorIdAsync(int id) => await _context.Tickets.FindAsync(id);
     }
 }
