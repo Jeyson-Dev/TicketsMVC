@@ -29,5 +29,16 @@ namespace TicketsMVC.Services
             _context.Tickets.Update(ticket);
             await _context.SaveChangesAsync();
         }
+
+        // ELIMINA UN TICKET SI EXISTE
+        public async Task EliminarTicketAsync(int id)
+        {
+            var ticket = await _context.Tickets.FindAsync(id);
+            if (ticket != null)
+            {
+                _context.Tickets.Remove(ticket);
+                await _context.SaveChangesAsync();
+            }
+        }
     }
 }
