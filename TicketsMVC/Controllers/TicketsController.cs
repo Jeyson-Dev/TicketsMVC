@@ -1,9 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TicketsMVC.Models;
 using TicketsMVC.Services;
 
 namespace TicketsMVC.Controllers
 {
+    [Authorize] // SOLO USUARIOS AUTENTICADOS VAN A PODER ACCEDER
+    // Cuando se coloca a la clase completa todos los metodos quedan protegidos
+    // Es decir, solo los usuarios que tengan una cuenta van a poder acceder
     public class TicketsController : Controller
     {
         private readonly TicketsService _service;
@@ -44,6 +48,7 @@ namespace TicketsMVC.Controllers
         }
 
         // MUESTRA EL FORMULARIO CON LOS DATOS DEL TICKET
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id)
         {
             var ticket = await _service.ObtenerTicketPorIdAsync(id);
@@ -55,6 +60,7 @@ namespace TicketsMVC.Controllers
         }
 
         // GUARDA LOS CAMBIOS DEL TICKET
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Ticket ticket)
@@ -69,6 +75,7 @@ namespace TicketsMVC.Controllers
         }
 
         // ELIMINA EL TICKET (LLAMADO DESDE EL MODAL)
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
