@@ -22,5 +22,12 @@ namespace TicketsMVC.Services
             _context.Tickets.Add(ticket);
             await _context.SaveChangesAsync();
         }
+
+        // ACTUALIZA UN TICKET EXISTENTE
+        public async Task EditarTicketAsync(Ticket ticket)
+        {
+            _context.Tickets.Update(ticket);
+            await _context.SaveChangesAsync();
+        }
     }
 }
