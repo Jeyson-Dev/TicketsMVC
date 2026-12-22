@@ -89,12 +89,11 @@
                         if (esAdmin)
                         {
                             <!-- EL ADMIN PUEDE HACER CLIC EN LA FILA (O PULSAR ENTER) PARA VER EL DETALLE -->
-                            <!-- data-bs-toggle + data-bs-target: BOOTSTRAP ABRE EL MODAL #modalDetalle AL HACER CLIC -->
+                            <!-- EL SCRIPT DE ABAJO ABRE EL MODAL #modalDetalle AL HACER CLIC EN LA FILA -->
                             <!-- data-*: GUARDAN LOS DATOS DEL TICKET; EL SCRIPT DE ABAJO LOS LEE PARA LLENAR EL MODAL -->
                             <!-- Si quieres mostrar un dato nuevo en el modal: agrega aqui data-algo="..." y leelo con d.algo -->
                             <!-- tabindex="0": PERMITE LLEGAR A LA FILA CON LA TECLA TAB -->
                             <tr class="tk-row-clickable" tabindex="0"
-                                data-bs-toggle="modal" data-bs-target="#modalDetalle"
                                 data-id="@ticket.Id"
                                 data-titulo="@ticket.Titulo"
                                 data-descripcion="@ticket.Descripcion"
@@ -222,13 +221,13 @@
     @if (esAdmin)
     {
         <script>
-            // EVITA QUE EL CLIC EN EDITAR / ELIMINAR TAMBIEN ABRA EL DETALLE DE LA FILA
-            document.querySelectorAll('[data-no-detalle]').forEach(function (el) {
-                el.addEventListener('click', function (e) { e.stopPropagation(); });
-            });
-
-            // PERMITE ABRIR EL DETALLE CON EL TECLADO (ENTER O ESPACIO SOBRE LA FILA)
+            // ABRE EL DETALLE CON CLIC O CON EL TECLADO (ENTER O ESPACIO SOBRE LA FILA)
             document.querySelectorAll('.tk-row-clickable').forEach(function (fila) {
+                fila.addEventListener('click', function (e) {
+                    // LOS BOTONES EDITAR / ELIMINAR NO ABREN EL DETALLE
+                    if (e.target.closest('[data-no-detalle]')) return;
+                    bootstrap.Modal.getOrCreateInstance('#modalDetalle').show(fila);
+                });
                 fila.addEventListener('keydown', function (e) {
                     if ((e.key === 'Enter' || e.key === ' ') && e.target === fila) {
                         e.preventDefault();
