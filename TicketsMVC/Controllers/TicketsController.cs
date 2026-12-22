@@ -67,6 +67,15 @@ namespace TicketsMVC.Controllers
             await _service.EditarTicketAsync(ticket);
             return RedirectToAction(nameof(Index));
         }
+
+        // ELIMINA EL TICKET (LLAMADO DESDE EL MODAL)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await _service.EliminarTicketAsync(id);
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
 
