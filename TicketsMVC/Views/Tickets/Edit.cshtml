@@ -22,12 +22,11 @@
 		<form asp-action="Edit" method="post">
 			<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-			<!-- CAMPOS OCULTOS: EVITAN QUE SE PIERDAN AL GUARDAR -->
-			<!-- El servicio usa Update(ticket), que reemplaza TODOS los campos. -->
-			<!-- Si un campo no viaja en el formulario, se guardaria vacio. -->
+			<!-- CAMPOS OCULTOS: Id INDICA QUE TICKET SE EDITA; -->
+			<!-- FechaCreacion SOLO SE USA PARA MOSTRARLA SI EL FORMULARIO VUELVE CON ERRORES. -->
+			<!-- El creador (UsuarioId) no viaja aqui: el servicio conserva el de la base de datos. -->
 			<input type="hidden" asp-for="Id" />
 			<input type="hidden" asp-for="FechaCreacion" />
-			<input type="hidden" asp-for="UsuarioId" /> <!-- SIN ESTE CAMPO EL TICKET PERDERIA A SU CREADOR -->
 
 			<!-- TITULO -->
 			<div class="mb-3">
