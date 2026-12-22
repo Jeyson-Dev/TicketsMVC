@@ -1,40 +1,64 @@
 ﻿@model TicketsMVC.Models.Ticket
 @{
-	ViewData["Title"] = "Crear Ticket";
+	ViewData["Title"] = "Nuevo ticket";
 }
 
-<div class="container mt-4" style="max-width: 700px;">
-	<h1 class="mb-4">Crear Ticket</h1>
+<!-- CONTENEDOR CENTRADO CON ANCHO MAXIMO PARA QUE EL FORMULARIO NO SE ESTIRE DEMASIADO -->
+<div class="mx-auto" style="max-width: 720px;">
+	<!-- ENLACE PARA REGRESAR AL LISTADO -->
+	<a asp-action="Index" class="tk-back">&larr; Volver a tickets</a>
 
-	<form asp-action="Create" method="post">
-		<div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-		<div class="mb-3">
-			<label asp-for="Titulo" class="form-label"></label>
-			<input asp-for="Titulo" class="form-control" />
-			<span asp-validation-for="Titulo" class="text-danger"></span>
+	<!-- ENCABEZADO DE LA PAGINA -->
+	<div class="tk-page-header">
+		<div>
+			<h1>Nuevo ticket</h1>
+			<p>Describe la incidencia con el mayor detalle posible.</p>
 		</div>
+	</div>
 
-		<div class="mb-3">
-			<label asp-for="Descripcion" class="form-label"></label>
-			<textarea asp-for="Descripcion" class="form-control" rows="4"></textarea>
-			<span asp-validation-for="Descripcion" class="text-danger"></span>
-		</div>
+	<!-- RECUADRO BLANCO QUE CONTIENE EL FORMULARIO -->
+	<div class="tk-card tk-card-body">
+		<!-- ENVIA LOS DATOS A LA ACCION POST Create DEL CONTROLADOR -->
+		<form asp-action="Create" method="post">
+			<!-- ERRORES GENERALES DEL FORMULARIO (NO DE UN CAMPO EN PARTICULAR) -->
+			<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-		<div class="mb-3">
-			<label asp-for="Prioridad" class="form-label"></label>
-			<select asp-for="Prioridad" class="form-select">
-				<option value="Baja">Baja</option>
-				<option value="Media">Media</option>
-				<option value="Alta">Alta</option>
-			</select>
-		</div>
+			<!-- TITULO -->
+			<div class="mb-3">
+				<label asp-for="Titulo" class="form-label">Título</label>
+				<!-- placeholder: TEXTO DE EJEMPLO QUE DESAPARECE AL ESCRIBIR -->
+				<input asp-for="Titulo" class="form-control" placeholder="Ej.: No puedo acceder al correo" />
+				<!-- MENSAJE DE ERROR DEL CAMPO (VIENE DE LOS [Required] / [StringLength] DEL MODELO) -->
+				<span asp-validation-for="Titulo" class="text-danger"></span>
+			</div>
 
-		<button type="submit" class="btn btn-primary">Guardar</button>
-		<a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-	</form>
+			<!-- DESCRIPCION -->
+			<div class="mb-3">
+				<label asp-for="Descripcion" class="form-label">Descripción</label>
+				<textarea asp-for="Descripcion" class="form-control" rows="5" placeholder="¿Qué pasó? ¿Desde cuándo? ¿Qué intentaste?"></textarea>
+				<span asp-validation-for="Descripcion" class="text-danger"></span>
+			</div>
+
+			<!-- PRIORIDAD (EL ESTADO NO SE PIDE: SIEMPRE EMPIEZA EN "Abierto") -->
+			<div class="mb-4">
+				<label asp-for="Prioridad" class="form-label"></label>
+				<select asp-for="Prioridad" class="form-select">
+					<option value="Baja">Baja</option>
+					<option value="Media">Media</option>
+					<option value="Alta">Alta</option>
+				</select>
+			</div>
+
+			<!-- BOTONES ALINEADOS A LA DERECHA -->
+			<div class="d-flex flex-wrap gap-2 justify-content-end">
+				<a asp-action="Index" class="btn btn-light">Cancelar</a>
+				<button type="submit" class="btn btn-primary">Crear ticket</button>
+			</div>
+		</form>
+	</div>
 </div>
 
+<!-- VALIDACION EN EL NAVEGADOR (MUESTRA ERRORES ANTES DE ENVIAR) -->
 @section Scripts {
 	<partial name="_ValidationScriptsPartial" />
 }
