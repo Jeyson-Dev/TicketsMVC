@@ -1,88 +1,275 @@
-﻿@model IEnumerable<TicketsMVC.Models.Ticket>
+﻿@using Microsoft.AspNetCore.Identity
+@* LISTADO DE TICKETS *@
+@* - El controlador decide QUE tickets llegan: Admin recibe todos, User solo los suyos. *@
+@* - Esta vista decide COMO se ven y que botones aparecen segun el rol. *@
+@model IEnumerable<TicketsMVC.Models.Ticket>
+@* UserManager SE USA PARA CONVERTIR EL UsuarioId DE CADA TICKET EN UN CORREO *@
+@inject UserManager<IdentityUser> UserManager
 @{
-    ViewData["Title"] = "Listado de Tickets";  
+    ViewData["Title"] = "Tickets";
+
+    // SE CALCULA UNA SOLA VEZ Y SE REUTILIZA EN TODA LA VISTA
+    bool esAdmin = User.IsInRole("Admin");
+
+    // LOS MAS RECIENTES PRIMERO (PARA CAMBIAR EL ORDEN, MODIFICA ESTA LINEA)
+    var tickets = Model.OrderByDescending(t => t.FechaCreacion).ToList();
+
+    // CONTADORES PARA LA FRANJA DE RESUMEN
+    int total = tickets.Count;
+    int abiertos = tickets.Count(t => t.Estado == "Abierto");
+    int enProgreso = tickets.Count(t => t.Estado == "En Progreso");
+    int cerrados = tickets.Count(t => t.Estado == "Cerrado");
+
+    // SOLO EL ADMIN NECESITA SABER QUIEN CREO CADA TICKET
+    // Se traen todos los correos en UNA sola consulta (Id -> Email)
+    var correos = esAdmin
+        ? UserManager.Users.ToDictionary(u => u.Id, u => u.Email ?? u.UserName ?? "")
+        : new Dictionary<string, string>();
+
+    // CLASE CSS SEGUN EL ESTADO: "En Progreso" -> "tk-status-en-progreso"
+    // Si agregas un estado nuevo (ej. "Pausado"), crea su clase .tk-status-pausado en site.css
+    string ClaseEstado(string estado) => "tk-status-" + estado.ToLower().Replace(" ", "-");
 }
 
-
-<div class="container mt-4">
-	<div class="d-flex justify-content-between align-items-center">
-		<h1 class="text-center">Gestión de Tickets</h1>
-		<a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">Crear Ticket</a>
-	</div>
-
-	<table class="table table-striped table-hover border">
-		<thead class="table-dark">
-			<tr>
-				<th>Id</th>
-				<th>Titulo</th>
-				<th>Prioridad</th>
-				<th>Estado</th>
-				<th>Fecha</th>
-				<th>Acciones</th>
-			</tr>
-		</thead>
-
-		<tbody>
-			@foreach (var ticket in Model)
-			{
-				<tr>
-					<td>@ticket.Id</td>
-					<td>@ticket.Titulo</td>
-					<td>
-						<span class="badge @(ticket.Prioridad == "Alta" ? "bg-danger" : ticket.Prioridad == "Media" ? "bg-warning" : "bg-success")">
-							@ticket.Prioridad
-						</span>
-					</td>
-					<td>@ticket.Estado</td>
-					<td>@ticket.FechaCreacion.ToShortDateString()</td>
-					<td>
-						@if (User.IsInRole("Admin"))
-						{
-							<a asp-controller="Tickets" asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-sm btn-warning">Editar</a>
-
-							<button type="button" class="btn btn-sm btn-danger"
-									data-bs-toggle="modal" data-bs-target="#modalEliminar"
-									data-id="@ticket.Id" data-titulo="@ticket.Titulo">
-								Eliminar
-							</button>
-						}
-						
-					</td>
-				</tr>
-			}
-		</tbody>
-	</table>
-
-	<!-- MODAL DE CONFIRMACION PARA ELIMINAR -->
-	<div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
-		<div class="modal-dialog modal-dialog-centered">
-			<div class="modal-content">
-				<div class="modal-header">
-					<h5 class="modal-title" id="modalEliminarLabel">Confirmar eliminación</h5>
-					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-				</div>
-				<div class="modal-body">
-					¿Está seguro de que quiere eliminar el ticket <strong id="tituloEliminar"></strong>?
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-					<form asp-controller="Tickets" asp-action="Delete" method="post">
-						<input type="hidden" name="id" id="idEliminar" />
-						<button type="submit" class="btn btn-danger">Eliminar</button>
-					</form>
-				</div>
-			</div>
-		</div>
-	</div>
+<!-- ENCABEZADO: EL TEXTO CAMBIA SEGUN EL ROL -->
+<div class="tk-page-header">
+    <div>
+        <h1>@(esAdmin ? "Tickets" : "Mis tickets")</h1>
+        <p>@(esAdmin ? "Todos los tickets registrados. Haz clic en uno para ver su detalle." : "Los tickets que has reportado.")</p>
+    </div>
+    <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">Nuevo ticket</a>
 </div>
 
+<!-- FRANJA DE RESUMEN: UN SOLO RECUADRO DIVIDIDO EN 4 (2 EN CELULAR) -->
+<div class="tk-stats">
+    <div class="tk-stat"><div class="tk-stat-label">Total</div><div class="tk-stat-value">@total</div></div>
+    <div class="tk-stat"><div class="tk-stat-label">Abiertos</div><div class="tk-stat-value">@abiertos</div></div>
+    <div class="tk-stat"><div class="tk-stat-label">En progreso</div><div class="tk-stat-value">@enProgreso</div></div>
+    <div class="tk-stat"><div class="tk-stat-label">Cerrados</div><div class="tk-stat-value">@cerrados</div></div>
+</div>
+
+<!-- LISTADO -->
+<!-- overflow-hidden: HACE QUE LA TABLA RESPETE LAS ESQUINAS REDONDEADAS DEL RECUADRO -->
+<div class="tk-card overflow-hidden">
+    @if (total == 0)
+    {
+        <!-- ESTADO VACIO -->
+        <div class="tk-empty">
+            <h2>Aún no hay tickets</h2>
+            <p class="mb-3">Cuando se reporte una incidencia aparecerá aquí.</p>
+            <a asp-action="Create" class="btn btn-primary">Crear el primero</a>
+        </div>
+    }
+    else
+    {
+        <!-- table-responsive: EN CELULAR LA TABLA SE DESLIZA DE LADO EN VEZ DE ROMPERSE -->
+        <div class="table-responsive">
+            <table class="table tk-table">
+                <thead>
+                    <!-- SI AGREGAS UNA COLUMNA AQUI, AGREGA TAMBIEN SU <td> EN LAS FILAS DE ABAJO -->
+                    <tr>
+                        <th scope="col">N.º</th>
+                        <th scope="col">Título</th>
+                        <th scope="col">Prioridad</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Fecha</th>
+                        @if (esAdmin)
+                        {
+                            <th scope="col">Creado por</th>
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in tickets)
+                    {
+                        // BUSCA EL CORREO DEL CREADOR; LOS TICKETS VIEJOS SIN UsuarioId MUESTRAN "Sin asignar"
+                        string creador = correos.TryGetValue(ticket.UsuarioId, out var correo) ? correo : "Sin asignar";
+
+                        if (esAdmin)
+                        {
+                            <!-- EL ADMIN PUEDE HACER CLIC EN LA FILA (O PULSAR ENTER) PARA VER EL DETALLE -->
+                            <!-- data-bs-toggle + data-bs-target: BOOTSTRAP ABRE EL MODAL #modalDetalle AL HACER CLIC -->
+                            <!-- data-*: GUARDAN LOS DATOS DEL TICKET; EL SCRIPT DE ABAJO LOS LEE PARA LLENAR EL MODAL -->
+                            <!-- Si quieres mostrar un dato nuevo en el modal: agrega aqui data-algo="..." y leelo con d.algo -->
+                            <!-- tabindex="0": PERMITE LLEGAR A LA FILA CON LA TECLA TAB -->
+                            <tr class="tk-row-clickable" tabindex="0"
+                                data-bs-toggle="modal" data-bs-target="#modalDetalle"
+                                data-id="@ticket.Id"
+                                data-titulo="@ticket.Titulo"
+                                data-descripcion="@ticket.Descripcion"
+                                data-prioridad="@ticket.Prioridad"
+                                data-estado="@ticket.Estado"
+                                data-fecha="@ticket.FechaCreacion.ToString("dd/MM/yyyy HH:mm")"
+                                data-creador="@creador"
+                                data-editar="@Url.Action("Edit", "Tickets", new { id = ticket.Id })">
+                                <!-- NUMERO CON 4 DIGITOS: 5 -> #0005 -->
+                                <td><span class="tk-id">#@ticket.Id.ToString("D4")</span></td>
+                                <!-- TITULO + DESCRIPCION CORTADA CON "..." (CLASE tk-title-cell) -->
+                                <td class="tk-title-cell"><strong>@ticket.Titulo</strong><small>@ticket.Descripcion</small></td>
+                                <!-- PRIORIDAD: "Alta" -> CLASE tk-priority-alta (PUNTO ROJO EN site.css) -->
+                                <td><span class="tk-priority tk-priority-@ticket.Prioridad.ToLower()">@ticket.Prioridad</span></td>
+                                <!-- ESTADO COMO ETIQUETA CON BORDE -->
+                                <td><span class="tk-status @ClaseEstado(ticket.Estado)">@ticket.Estado</span></td>
+                                <td class="text-nowrap text-secondary">@ticket.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                <td class="text-secondary">@creador</td>
+                                <td>
+                                    <div class="tk-actions">
+                                        <!-- data-no-detalle EVITA QUE EL CLIC EN LOS BOTONES ABRA EL DETALLE -->
+                                        <a asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-light tk-icon-btn" data-no-detalle
+                                           title="Editar" aria-label="Editar ticket @ticket.Id">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-light tk-icon-btn tk-danger" data-no-detalle
+                                                data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                                                data-id="@ticket.Id" data-titulo="@ticket.Titulo"
+                                                title="Eliminar" aria-label="Eliminar ticket @ticket.Id">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            <!-- FILA DEL USUARIO NORMAL: SOLO LECTURA, SIN ACCIONES NI DETALLE -->
+                            <tr>
+                                <td><span class="tk-id">#@ticket.Id.ToString("D4")</span></td>
+                                <td class="tk-title-cell"><strong>@ticket.Titulo</strong><small>@ticket.Descripcion</small></td>
+                                <td><span class="tk-priority tk-priority-@ticket.Prioridad.ToLower()">@ticket.Prioridad</span></td>
+                                <td><span class="tk-status @ClaseEstado(ticket.Estado)">@ticket.Estado</span></td>
+                                <td class="text-nowrap text-secondary">@ticket.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@* LOS MODALES SOLO SE ENVIAN AL NAVEGADOR SI ES ADMIN *@
+@if (esAdmin)
+{
+    <!-- MODAL CON TODA LA INFORMACION DEL TICKET (SOLO ADMIN) -->
+    <!-- Hay UN solo modal para todos los tickets: empieza vacio y el script lo llena -->
+    <!-- con los datos de la fila en la que se hizo clic. Cada id="detalle..." es un hueco a llenar. -->
+    <!-- tk-detail: AGREGA LA LINEA AZUL ARRIBA | modal-dialog-scrollable: SI LA DESCRIPCION ES LARGA, SE DESPLAZA -->
+    <div class="modal fade tk-detail" id="modalDetalle" tabindex="-1" aria-labelledby="detalleTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="me-3">
+                        <span class="tk-id" id="detalleId"></span>
+                        <h2 class="modal-title" id="detalleTitulo"></h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body px-4">
+                    <!-- LISTA DE DATOS: <dt> = ETIQUETA, <dd> = VALOR (2 COLUMNAS, ver .tk-fields) -->
+                    <dl class="tk-fields">
+                        <dt>Estado</dt>
+                        <dd><span class="tk-status" id="detalleEstado"></span></dd>
+
+                        <dt>Prioridad</dt>
+                        <dd><span class="tk-priority" id="detallePrioridad"></span></dd>
+
+                        <dt>Creado por</dt>
+                        <dd id="detalleCreador"></dd>
+
+                        <dt>Fecha</dt>
+                        <dd id="detalleFecha"></dd>
+                    </dl>
+
+                    <div class="tk-section-title">Descripción</div>
+                    <p class="tk-detail-desc" id="detalleDescripcion"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                    <a href="#" class="btn btn-primary" id="detalleEditar">Editar ticket</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACION PARA ELIMINAR -->
+    <!-- Igual que el de detalle: un solo modal; el script le pone el id y el titulo del ticket elegido -->
+    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="modalEliminarLabel">Eliminar ticket</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    ¿Seguro que quieres eliminar <strong id="tituloEliminar"></strong>? Esta acción no se puede deshacer.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <!-- FORMULARIO POST HACIA TicketsController.Delete (asp-action INCLUYE EL TOKEN ANTIFALSIFICACION) -->
+                    <form asp-controller="Tickets" asp-action="Delete" method="post">
+                        <!-- EL SCRIPT ESCRIBE AQUI EL ID DEL TICKET A BORRAR -->
+                        <input type="hidden" name="id" id="idEliminar" />
+                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 @section Scripts {
-	<script>
-		// PASA EL ID Y EL TITULO DEL TICKET AL MODAL CUANDO SE ABRE
-		document.getElementById('modalEliminar').addEventListener('show.bs.modal', function (e) {
-			const boton = e.relatedTarget;
-			document.getElementById('idEliminar').value = boton.dataset.id;
-			document.getElementById('tituloEliminar').textContent = boton.dataset.titulo;
-		});
-	</script>
+    @if (esAdmin)
+    {
+        <script>
+            // EVITA QUE EL CLIC EN EDITAR / ELIMINAR TAMBIEN ABRA EL DETALLE DE LA FILA
+            document.querySelectorAll('[data-no-detalle]').forEach(function (el) {
+                el.addEventListener('click', function (e) { e.stopPropagation(); });
+            });
+
+            // PERMITE ABRIR EL DETALLE CON EL TECLADO (ENTER O ESPACIO SOBRE LA FILA)
+            document.querySelectorAll('.tk-row-clickable').forEach(function (fila) {
+                fila.addEventListener('keydown', function (e) {
+                    if ((e.key === 'Enter' || e.key === ' ') && e.target === fila) {
+                        e.preventDefault();
+                        bootstrap.Modal.getOrCreateInstance('#modalDetalle').show(fila);
+                    }
+                });
+            });
+
+            // LLENA EL MODAL DE DETALLE CON LOS DATOS DE LA FILA
+            // Se usa textContent (no innerHTML) para que ningun texto se ejecute como HTML
+            // 'show.bs.modal' SE DISPARA JUSTO ANTES DE QUE EL MODAL APAREZCA
+            document.getElementById('modalDetalle').addEventListener('show.bs.modal', function (e) {
+                // e.relatedTarget = LA FILA EN LA QUE SE HIZO CLIC
+                // dataset = SUS ATRIBUTOS data-*  (data-titulo -> d.titulo, data-creador -> d.creador)
+                const d = e.relatedTarget.dataset;
+
+                document.getElementById('detalleId').textContent = '#' + d.id.padStart(4, '0');
+                document.getElementById('detalleTitulo').textContent = d.titulo;
+                document.getElementById('detalleFecha').textContent = d.fecha;
+                document.getElementById('detalleCreador').textContent = d.creador;
+                document.getElementById('detalleDescripcion').textContent = d.descripcion;
+
+                // ESTADO Y PRIORIDAD TAMBIEN CAMBIAN SU CLASE PARA TOMAR EL COLOR CORRECTO
+                const estado = document.getElementById('detalleEstado');
+                estado.textContent = d.estado;
+                estado.className = 'tk-status tk-status-' + d.estado.toLowerCase().replace(/ /g, '-');
+
+                const prioridad = document.getElementById('detallePrioridad');
+                prioridad.textContent = d.prioridad;
+                prioridad.className = 'tk-priority tk-priority-' + d.prioridad.toLowerCase();
+
+                // EL BOTON "Editar ticket" APUNTA A /Tickets/Edit/{id} DEL TICKET ABIERTO
+                document.getElementById('detalleEditar').href = d.editar;
+            });
+
+            // PASA EL ID Y EL TITULO DEL TICKET AL MODAL DE ELIMINAR
+            document.getElementById('modalEliminar').addEventListener('show.bs.modal', function (e) {
+                const boton = e.relatedTarget;
+                document.getElementById('idEliminar').value = boton.dataset.id;
+                document.getElementById('tituloEliminar').textContent = boton.dataset.titulo;
+            });
+        </script>
+    }
 }
