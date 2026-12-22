@@ -40,5 +40,7 @@ namespace TicketsMVC.Services
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task<List<Ticket>> ObtenerTicketsPorUsuarioAsync(string userId) => await _context.Tickets.Where(t => t.UsuarioId == userId).ToListAsync();
     }
 }
