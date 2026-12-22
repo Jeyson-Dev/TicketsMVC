@@ -1,55 +1,78 @@
 @model TicketsMVC.Models.Ticket
 @{
-	ViewData["Title"] = "Editar Ticket";
+	ViewData["Title"] = "Editar ticket";
 }
 
-<div class="container mt-4" style="max-width: 700px;">
-	<h1 class="mb-4">Editar Ticket #@Model.Id</h1>
+<!-- CONTENEDOR CENTRADO CON ANCHO MAXIMO -->
+<div class="mx-auto" style="max-width: 720px;">
+	<!-- ENLACE PARA REGRESAR AL LISTADO -->
+	<a asp-action="Index" class="tk-back">&larr; Volver a tickets</a>
 
-	<form asp-action="Edit" method="post">
-		<div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-		<!-- CAMPOS OCULTOS: EVITAN QUE SE PIERDAN AL GUARDAR -->
-		<input type="hidden" asp-for="Id" />
-		<input type="hidden" asp-for="FechaCreacion" />
-
-		<div class="mb-3">
-			<label asp-for="Titulo" class="form-label"></label>
-			<input asp-for="Titulo" class="form-control" />
-			<span asp-validation-for="Titulo" class="text-danger"></span>
+	<!-- ENCABEZADO: NUMERO DEL TICKET CON 4 DIGITOS (5 -> #0005) Y FECHA DE CREACION -->
+	<div class="tk-page-header">
+		<div>
+			<h1>Editar ticket <span class="tk-id align-middle">#@Model.Id.ToString("D4")</span></h1>
+			<p>Creado el @Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</p>
 		</div>
+	</div>
 
-		<div class="mb-3">
-			<label asp-for="Descripcion" class="form-label"></label>
-			<textarea asp-for="Descripcion" class="form-control" rows="4"></textarea>
-			<span asp-validation-for="Descripcion" class="text-danger"></span>
-		</div>
+	<!-- RECUADRO BLANCO QUE CONTIENE EL FORMULARIO -->
+	<div class="tk-card tk-card-body">
+		<!-- ENVIA LOS CAMBIOS A LA ACCION POST Edit DEL CONTROLADOR -->
+		<form asp-action="Edit" method="post">
+			<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-		<div class="row">
-			<!-- PRIORIDAD -->
-			<div class="col-md-6 mb-3">
-				<label asp-for="Prioridad" class="form-label"></label>
-				<select asp-for="Prioridad" class="form-select">
-					<option value="Baja">Baja</option>
-					<option value="Media">Media</option>
-					<option value="Alta">Alta</option>
-				</select>
+			<!-- CAMPOS OCULTOS: EVITAN QUE SE PIERDAN AL GUARDAR -->
+			<!-- El servicio usa Update(ticket), que reemplaza TODOS los campos. -->
+			<!-- Si un campo no viaja en el formulario, se guardaria vacio. -->
+			<input type="hidden" asp-for="Id" />
+			<input type="hidden" asp-for="FechaCreacion" />
+			<input type="hidden" asp-for="UsuarioId" /> <!-- SIN ESTE CAMPO EL TICKET PERDERIA A SU CREADOR -->
+
+			<!-- TITULO -->
+			<div class="mb-3">
+				<label asp-for="Titulo" class="form-label">Título</label>
+				<input asp-for="Titulo" class="form-control" />
+				<span asp-validation-for="Titulo" class="text-danger"></span>
 			</div>
 
-			<!-- ESTADO (SOLO SE CAMBIA AL EDITAR) -->
-			<div class="col-md-6 mb-3">
-				<label asp-for="Estado" class="form-label"></label>
-				<select asp-for="Estado" class="form-select">
-					<option value="Abierto">Abierto</option>
-					<option value="En Progreso">En Progreso</option>
-					<option value="Cerrado">Cerrado</option>
-				</select>
+			<!-- DESCRIPCION -->
+			<div class="mb-3">
+				<label asp-for="Descripcion" class="form-label">Descripción</label>
+				<textarea asp-for="Descripcion" class="form-control" rows="5"></textarea>
+				<span asp-validation-for="Descripcion" class="text-danger"></span>
 			</div>
-		</div>
 
-		<button type="submit" class="btn btn-primary">Guardar cambios</button>
-		<a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-	</form>
+			<!-- DOS COLUMNAS EN PANTALLAS MEDIANAS, UNA EN CELULAR -->
+			<div class="row">
+				<!-- PRIORIDAD -->
+				<div class="col-md-6 mb-3">
+					<label asp-for="Prioridad" class="form-label"></label>
+					<select asp-for="Prioridad" class="form-select">
+						<option value="Baja">Baja</option>
+						<option value="Media">Media</option>
+						<option value="Alta">Alta</option>
+					</select>
+				</div>
+
+				<!-- ESTADO (SOLO SE CAMBIA AL EDITAR) -->
+				<div class="col-md-6 mb-3">
+					<label asp-for="Estado" class="form-label"></label>
+					<select asp-for="Estado" class="form-select">
+						<option value="Abierto">Abierto</option>
+						<option value="En Progreso">En Progreso</option>
+						<option value="Cerrado">Cerrado</option>
+					</select>
+				</div>
+			</div>
+
+			<!-- BOTONES ALINEADOS A LA DERECHA -->
+			<div class="d-flex flex-wrap gap-2 justify-content-end mt-2">
+				<a asp-action="Index" class="btn btn-light">Cancelar</a>
+				<button type="submit" class="btn btn-primary">Guardar cambios</button>
+			</div>
+		</form>
+	</div>
 </div>
 
 <!-- VALIDACION EN EL NAVEGADOR -->
