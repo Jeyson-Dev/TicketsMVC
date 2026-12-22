@@ -1,53 +1,88 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<!-- PLANTILLA PRINCIPAL: TODAS LAS PAGINAS SE DIBUJAN DENTRO DE ESTE ARCHIVO -->
+@{
+    // CONTROLADOR ACTUAL ("Home" o "Tickets"): SIRVE PARA MARCAR EN EL MENU LA PAGINA EN LA QUE ESTAS
+    var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<html lang="es">
 <head>
     <meta charset="utf-8" />
+    <!-- HACE QUE LA PAGINA SE ADAPTE AL ANCHO DEL CELULAR -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- EL TITULO DE LA PESTAÑA LO PONE CADA VISTA CON ViewData["Title"] -->
     <title>@ViewData["Title"] - TicketsMVC</title>
     <script type="importmap"></script>
+
+    <!-- ORDEN DE LOS ESTILOS: PRIMERO BOOTSTRAP Y LUEGO LOS NUESTROS PARA PODER SOBRESCRIBIRLO -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- ICONOS DE BOOTSTRAP (SE CARGAN DESDE INTERNET): <i class="bi bi-nombre"></i> -->
+    <!-- Solo se usan en los botones de accion (editar, eliminar) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- ESTILOS PROPIOS (COLORES, RECUADROS, TABLA, MODALES...) -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <!-- ESTILOS AISLADOS DE CADA VISTA (ARCHIVOS .cshtml.css) -->
     <link rel="stylesheet" href="~/TicketsMVC.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
+        <!-- BARRA DE NAVEGACION -->
+        <!-- navbar-expand-md: SE MUESTRA COMPLETA DESDE TABLET; EN CELULAR SE CONVIERTE EN MENU HAMBURGUESA -->
+        <!-- navbar-dark: TEXTO E ICONOS CLAROS PORQUE EL FONDO ES OSCURO -->
+        <nav class="navbar navbar-expand-md navbar-dark tk-navbar">
+            <div class="container">
+                <!-- NOMBRE DE LA APLICACION, LLEVA AL INICIO -->
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TicketsMVC</a>
+
+                <!-- BOTON HAMBURGUESA (SOLO SE VE EN CELULAR) -->
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Abrir menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <!-- CONTENIDO DEL MENU: justify-content-between SEPARA IZQUIERDA Y DERECHA -->
+                <div class="navbar-collapse collapse justify-content-between">
+                    <!-- MENU PRINCIPAL (IZQUIERDA) -->
+                    <!-- flex-grow-1 OCUPA EL ESPACIO LIBRE Y EMPUJA EL LOGIN HACIA LA DERECHA -->
+                    <!-- "active" MARCA LA PAGINA ACTUAL CON UNA LINEA DEBAJO (ver .nav-link.active en site.css) -->
+                    <ul class="navbar-nav flex-grow-1 ms-md-4">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                            <a class="nav-link @(controladorActual == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Tickets" asp-action="Index">Tickets</a>
+                            <a class="nav-link @(controladorActual == "Tickets" ? "active" : "")" asp-area="" asp-controller="Tickets" asp-action="Index">Tickets</a>
                         </li>
                     </ul>
 
-                    <!--VISTA PARCIAL DE LOGIN-->
-					<partial name="_LoginPartial" />
+                    <!--VISTA PARCIAL DE LOGIN (DERECHA)-->
+                    <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <!-- CONTENIDO DE CADA PAGINA -->
+    <!-- tk-main CRECE PARA QUE EL FOOTER QUEDE SIEMPRE ABAJO -->
+    <main role="main" class="tk-main py-4">
         <div class="container">
-            &copy; 2026 - TicketsMVC - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <!-- AQUI SE INSERTA LA VISTA QUE SE ESTA MOSTRANDO -->
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- PIE DE PAGINA -->
+    <footer class="tk-footer">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 TicketsMVC</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
         </div>
     </footer>
+
+    <!-- SCRIPTS AL FINAL PARA QUE LA PAGINA CARGUE MAS RAPIDO -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <!-- bootstrap.bundle INCLUYE LO NECESARIO PARA MODALES Y MENU HAMBURGUESA -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- CADA VISTA PUEDE AGREGAR SUS PROPIOS SCRIPTS CON @@section Scripts { } -->
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
