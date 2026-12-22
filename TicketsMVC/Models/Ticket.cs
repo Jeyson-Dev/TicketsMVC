@@ -8,11 +8,11 @@ namespace TicketsMVC.Models
 
         [Required(ErrorMessage = "El título es obligatorio")]
         [StringLength(100, ErrorMessage = "El título no puede exceder los 100 caracteres")]
-        public string Titulo { get; set; }
+        public string Titulo { get; set; } = string.Empty; // EVITA NULOS
 
         [Required(ErrorMessage = "La descripción es obligatoria")]
         [StringLength(1000, ErrorMessage = "La descripción no puede exceder los 1000 caracteres")]
-        public string Descripcion { get; set; }
+        public string Descripcion { get; set; } = string.Empty; // EVITA NULOS
 
         // FECHA DE CREACION DEL TICKET POR DEFECTO
         public DateTime FechaCreacion { get; set; } = DateTime.Now;
