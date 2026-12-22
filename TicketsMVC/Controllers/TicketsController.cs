@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using TicketsMVC.Models;
 using TicketsMVC.Services;
 
@@ -43,6 +44,8 @@ namespace TicketsMVC.Controllers
                 return View(ticket);
             }
 
+            // Obtenemos el ID del usuario que tiene la sesion iniciada
+            ticket.UsuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             await _service.CrearTicketAsync(ticket);
             return RedirectToAction(nameof(Index));
         }
