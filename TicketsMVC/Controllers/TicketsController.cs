@@ -21,10 +21,23 @@ namespace TicketsMVC.Controllers
         // TRAE EL LISTADO DE TICKETS
         public async Task<IActionResult> Index()
         {
-            // TRAEMOS LA LISTA DE TICKETS
-            var tickets = await _service.ObtenerTicketsAsync();
-            // PASAMOS LA LISTA AL VIEW
-            return View(tickets);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            // Si es Admin ve todos, si es User solo puede ver los suyos
+            if(User.IsInRole("Admin"))
+            {
+                // TRAEMOS LA LISTA DE TICKETS
+                var tickets = await _service.ObtenerTicketsAsync();
+                // PASAMOS LA LISTA AL VIEW
+                return View(tickets);
+            }
+            else
+            {
+                // TRAEMOS LA LISTA DE TICKETS DEL USUARIO ACTUAL
+                var userTickets = await _service.ObtenerTicketsPorUsuarioAsync(userId);
+                // PASAMOS LA LISTA AL VIEW
+                return View(userTickets);
+            }
         }
 
         // MUESTRA EL FORMULARIO VACIO
