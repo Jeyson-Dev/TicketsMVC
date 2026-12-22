@@ -43,6 +43,30 @@ namespace TicketsMVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // MUESTRA EL FORMULARIO CON LOS DATOS DEL TICKET
+        public async Task<IActionResult> Edit(int id)
+        {
+            var ticket = await _service.ObtenerTicketPorIdAsync(id);
+            if (ticket == null)
+            {
+                return NotFound();
+            }
+            return View(ticket);
+        }
+
+        // GUARDA LOS CAMBIOS DEL TICKET
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Ticket ticket)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(ticket);
+            }
+
+            await _service.EditarTicketAsync(ticket);
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
 
