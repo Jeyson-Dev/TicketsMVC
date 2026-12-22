@@ -1,30 +1,41 @@
 ﻿@using Microsoft.AspNetCore.Identity
+@* SignInManager: SABE SI HAY ALGUIEN CON SESION INICIADA *@
 @inject SignInManager<IdentityUser> SignInManager
+@* UserManager: DA DATOS DEL USUARIO (POR EJEMPLO SU NOMBRE) *@
 @inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav">
+<!-- PARTE DERECHA DE LA BARRA: CAMBIA SEGUN SI EL USUARIO INICIO SESION O NO -->
+<ul class="navbar-nav align-items-md-center gap-md-1">
     @if (SignInManager.IsSignedIn(User))
     {
-        <!-- Usuario autenticado: saludo y cerrar sesion -->
+        <!-- Usuario autenticado: correo (lleva a su cuenta), etiqueta de rol y cerrar sesion -->
         <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Administrar cuenta">
-                Hola, @UserManager.GetUserName(User)
+            <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Administrar cuenta">
+                @UserManager.GetUserName(User)
+                <!-- ETIQUETA "Admin" SOLO PARA ADMINISTRADORES -->
+                @if (User.IsInRole("Admin"))
+                {
+                    <span class="tk-role">Admin</span>
+                }
             </a>
         </li>
         <li class="nav-item">
+            <!-- CERRAR SESION DEBE SER UN FORMULARIO POST (NO UN ENLACE) POR SEGURIDAD -->
+            <!-- returnUrl: DESPUES DE SALIR VUELVE AL INICIO -->
             <form class="d-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
-                <button type="submit" class="nav-link btn btn-link text-dark">Cerrar sesión</button>
+                <button type="submit" class="nav-link btn btn-link border-0">Cerrar sesión</button>
             </form>
         </li>
     }
     else
     {
-        <!-- Usuario anonimo: registrarse e iniciar sesion -->
+        <!-- Usuario anonimo: iniciar sesion y registrarse -->
         <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Registrarse</a>
+            <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Iniciar sesión</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Iniciar sesión</a>
+            <!-- REGISTRARSE COMO BOTON CON BORDE PARA QUE DESTAQUE -->
+            <a class="btn btn-sm btn-register ms-md-1 my-2 my-md-0" asp-area="Identity" asp-page="/Account/Register">Registrarse</a>
         </li>
     }
 </ul>
