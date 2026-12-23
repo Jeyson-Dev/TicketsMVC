@@ -6,7 +6,7 @@
     ViewData["ActivePage"] = ManageNavPages.PersonalData;
 }
 
-<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<h2 class="h4 mb-3">@ViewData["Title"]</h2>
 <div class="alert alert-warning" role="alert">
     <strong>Tu cuenta se eliminará para siempre y no se podrá recuperar.</strong>
 </div>
@@ -14,9 +14,9 @@
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
     @if (Model.RequirePassword)
     {
-        <div class="form-floating mb-3">
-            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="texto" />
+        <div class="tk-campo mb-3">
             <label asp-for="Input.Password">Contraseña</label>
+            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" />
             <span asp-validation-for="Input.Password" class="text-danger"></span>
         </div>
     }
