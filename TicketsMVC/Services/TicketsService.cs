@@ -16,6 +16,10 @@ namespace TicketsMVC.Services
         public async Task<List<Ticket>> ObtenerTicketsAsync() => await _context.Tickets.ToListAsync();
         public async Task<Ticket?> ObtenerTicketPorIdAsync(int id) => await _context.Tickets.FindAsync(id);
 
+        // VALORES PERMITIDOS (LOS USAN LOS FORMULARIOS Y LA VALIDACION)
+        public static readonly string[] Estados = { "Abierto", "En Progreso", "Cerrado" };
+        public static readonly string[] Prioridades = { "Baja", "Media", "Alta" };
+
         // CUANTOS TICKETS SE MUESTRAN POR PAGINA
         private const int TicketsPorPagina = 25;
 
@@ -24,7 +28,7 @@ namespace TicketsMVC.Services
         public async Task<ListadoTickets> ObtenerListadoAsync(string? userId, string? estado, string? buscar, int pagina)
         {
             // UN ESTADO DESCONOCIDO EN LA URL SE IGNORA
-            if (estado != "Abierto" && estado != "En Progreso" && estado != "Cerrado")
+            if (!Estados.Contains(estado))
             {
                 estado = null;
             }
@@ -98,20 +102,18 @@ namespace TicketsMVC.Services
             await _context.SaveChangesAsync();
         }
 
-        // ACTUALIZA UN TICKET EXISTENTE (DEVUELVE false SI NO EXISTE)
-        // Solo se copian los campos editables: UsuarioId y FechaCreacion no cambian
-        public async Task<bool> EditarTicketAsync(Ticket ticket)
+        // CAMBIA EL ESTADO Y LA PRIORIDAD DE UN TICKET (DEVUELVE false SI NO EXISTE)
+        // El titulo y la descripcion no se tocan: son lo que escribio el usuario
+        public async Task<bool> EditarTicketAsync(int id, string estado, string prioridad)
         {
-            var existente = await _context.Tickets.FindAsync(ticket.Id);
+            var existente = await _context.Tickets.FindAsync(id);
             if (existente == null)
             {
                 return false;
             }
 
-            existente.Titulo = ticket.Titulo;
-            existente.Descripcion = ticket.Descripcion;
-            existente.Prioridad = ticket.Prioridad;
-            existente.Estado = ticket.Estado;
+            existente.Estado = estado;
+            existente.Prioridad = prioridad;
             await _context.SaveChangesAsync();
             return true;
         }

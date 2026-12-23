@@ -66,34 +66,41 @@ namespace TicketsMVC.Controllers
             return View(ticket);
         }
 
-        // GUARDA LOS CAMBIOS DEL TICKET
+        // GUARDA EL ESTADO Y LA PRIORIDAD (LLAMADO DESDE EL DETALLE Y DESDE LA PAGINA Edit)
+        // Solo se reciben esos dos campos: el texto del usuario no se puede cambiar
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Ticket ticket)
+        public async Task<IActionResult> Edit(int id, string estado, string prioridad, string? volver)
         {
-            if (!ModelState.IsValid)
+            // SOLO SE ACEPTAN LOS VALORES DE LAS LISTAS
+            if (!TicketsService.Estados.Contains(estado) || !TicketsService.Prioridades.Contains(prioridad))
             {
-                return View(ticket);
+                return BadRequest();
             }
 
             // SI EL TICKET YA NO EXISTE, RESPONDEMOS 404
-            if (!await _service.EditarTicketAsync(ticket))
+            if (!await _service.EditarTicketAsync(id, estado, prioridad))
             {
                 return NotFound();
             }
-            return RedirectToAction(nameof(Index));
+            return VolverAlListado(volver);
         }
 
         // ELIMINA EL TICKET (LLAMADO DESDE EL MODAL)
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, string? volver)
         {
             await _service.EliminarTicketAsync(id);
-            return RedirectToAction(nameof(Index));
+            return VolverAlListado(volver);
         }
+
+        // REGRESA AL LISTADO CON LOS MISMOS FILTROS Y PAGINA
+        // Url.IsLocalUrl EVITA QUE ALGUIEN USE "volver" PARA REDIRIGIR A OTRO SITIO
+        private IActionResult VolverAlListado(string? volver) =>
+            Url.IsLocalUrl(volver) ? LocalRedirect(volver) : RedirectToAction(nameof(Index));
     }
 }
 
