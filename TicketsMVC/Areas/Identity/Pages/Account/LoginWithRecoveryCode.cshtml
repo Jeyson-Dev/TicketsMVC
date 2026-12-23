@@ -7,13 +7,13 @@
 
 <div class="tk-auth">
     <div class="tk-card tk-card-body">
-        <h1 class="h3 mb-2">@ViewData["Title"]</h1>
+        <h1>@ViewData["Title"]</h1>
         <p class="text-secondary mb-4">Escribe uno de los códigos que guardaste al activar la verificación en dos pasos. Esta sesión no se recordará.</p>
         <form method="post">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-            <div class="form-floating mb-4">
-                <input asp-for="Input.RecoveryCode" class="form-control" autocomplete="off" aria-required="true" placeholder="texto" />
+            <div class="tk-campo mb-4">
                 <label asp-for="Input.RecoveryCode"></label>
+                <input asp-for="Input.RecoveryCode" class="form-control" autocomplete="off" aria-required="true" />
                 <span asp-validation-for="Input.RecoveryCode" class="text-danger"></span>
             </div>
             <button type="submit" class="w-100 btn btn-lg btn-primary">Entrar</button>
