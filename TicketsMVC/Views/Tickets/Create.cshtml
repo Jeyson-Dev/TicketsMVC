@@ -3,10 +3,10 @@
 	ViewData["Title"] = "Nuevo ticket";
 }
 
-<!-- CONTENEDOR CENTRADO CON ANCHO MAXIMO PARA QUE EL FORMULARIO NO SE ESTIRE DEMASIADO -->
-<div class="mx-auto" style="max-width: 720px;">
+<!-- tk-formulario: ANCHO MAXIMO PARA QUE EL FORMULARIO NO SE ESTIRE DEMASIADO -->
+<div class="tk-formulario">
 	<!-- ENLACE PARA REGRESAR AL LISTADO -->
-	<a asp-action="Index" class="tk-back">&larr; Volver a tickets</a>
+	<a asp-action="Index" class="tk-back">Volver a tickets</a>
 
 	<!-- ENCABEZADO DE LA PAGINA -->
 	<div class="tk-page-header">
@@ -50,10 +50,10 @@
 				<span asp-validation-for="Prioridad" class="text-danger"></span>
 			</div>
 
-			<!-- BOTONES ALINEADOS A LA DERECHA -->
-			<div class="d-flex flex-wrap gap-2 justify-content-end">
-				<a asp-action="Index" class="btn btn-light">Cancelar</a>
+			<!-- BOTONES -->
+			<div class="d-flex flex-wrap gap-2">
 				<button type="submit" class="btn btn-primary">Crear ticket</button>
+				<a asp-action="Index" class="btn btn-light">Cancelar</a>
 			</div>
 		</form>
 	</div>
