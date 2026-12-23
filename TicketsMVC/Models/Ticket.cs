@@ -18,7 +18,10 @@ namespace TicketsMVC.Models
         public DateTime FechaCreacion { get; set; } = DateTime.Now;
 
         // ESTADO INICIAL DEL TICKET POR DEFECTO
+        [Required(ErrorMessage = "El estado es obligatorio")]
         public string Estado { get; set; } = "Abierto";
+
+        [Required(ErrorMessage = "La prioridad es obligatoria")]
         public string Prioridad { get; set; } = "Baja";
 
         // ID del usuario de Identity que creo el ticket
