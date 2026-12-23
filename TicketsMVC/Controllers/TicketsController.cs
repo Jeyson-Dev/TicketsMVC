@@ -53,7 +53,7 @@ namespace TicketsMVC.Controllers
             await _service.CrearTicketAsync(ticket);
 
             // TempData GUARDA EL AVISO HASTA LA SIGUIENTE PAGINA (SE MUESTRA EN _Layout)
-            TempData["Mensaje"] = $"Ticket #{ticket.Id:D4} creado. Puedes seguir su estado en este listado.";
+            TempData["Mensaje"] = $"Ticket N.º {ticket.Id} creado. Puedes seguir su estado en este listado.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -76,7 +76,7 @@ namespace TicketsMVC.Controllers
                 return NotFound();
             }
 
-            TempData["Mensaje"] = $"Ticket #{id:D4} guardado. Estado: {estado}. Prioridad: {prioridad}.";
+            TempData["Mensaje"] = $"Ticket N.º {id} guardado. Estado: {estado}. Prioridad: {prioridad}.";
             return VolverAlListado(volver);
         }
 
@@ -88,8 +88,8 @@ namespace TicketsMVC.Controllers
         {
             bool eliminado = await _service.EliminarTicketAsync(id);
             TempData["Mensaje"] = eliminado
-                ? $"Ticket #{id:D4} eliminado."
-                : $"El ticket #{id:D4} ya había sido eliminado.";
+                ? $"Ticket N.º {id} eliminado."
+                : $"El ticket N.º {id} ya había sido eliminado.";
             return VolverAlListado(volver);
         }
 
