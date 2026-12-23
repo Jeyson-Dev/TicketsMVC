@@ -76,7 +76,7 @@ else
                             <li class="@(t.Estado == "Cerrado" ? "tk-cerrada" : "")">
                                 <a asp-controller="Tickets" asp-action="Index">
                                     <partial name="_Hoja" model="t.FechaCreacion" />
-                                    <span class="tk-list-title">@t.Titulo</span>
+                                    <span class="tk-list-title">@t.Titulo <small>@t.Descripcion</small></span>
                                     <span class="tk-priority tk-priority-@t.Prioridad.ToLower()">@t.Prioridad</span>
                                     <span class="tk-status @ClaseEstado(t.Estado)">@t.Estado</span>
                                 </a>
