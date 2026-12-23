@@ -1,406 +1,382 @@
 /* =========================================================
-   TICKETSMVC - ESTILO CORPORATIVO SOBRIO
-   Plano (sin degradados), denso y facil de escanear.
-   Todo se controla con las variables de :root
+   TICKETSMVC - CALENDARIO DE PARED
+   Menu negro, papel blanco y hojas de almanaque en amarillo.
 
    GUIA RAPIDA - "QUIERO CAMBIAR..."
-   - El color principal (botones, enlaces) .... --tk-blue / --tk-blue-hover
-   - El color de la barra superior ............ --tk-navy
-   - El fondo de la pagina .................... --tk-bg
-   - Que tan redondeados son los recuadros .... --tk-radius (recuadros) y --tk-radius-sm (botones, campos)
-   - Las lineas/bordes ........................ --tk-border
-   - Colores de prioridad ..................... .tk-priority-alta / -media / -baja
-   - Colores de estado ........................ .tk-status-abierto / -en-progreso / -cerrado
+   - El menu lateral y los botones ............ --tk-negro
+   - La banda de las hojas y el acento ........ --tk-amarillo
+   - El fondo de la pagina .................... --tk-fondo
+   - Colores de prioridad ..................... --tk-alta / --tk-media / --tk-baja
+   - Letra de titulos y numeros ............... --tk-letra-titulo
+   - Ancho del menu lateral ................... --tk-menu
 
    CONVENCION: todas las clases propias empiezan con "tk-" (de TicKets)
    para no confundirlas con las de Bootstrap.
    ========================================================= */
 
+/* LETRAS (GUARDADAS EN wwwroot/fonts, NO DEPENDEN DE INTERNET) */
+@font-face {
+  font-family: "Rokkitt";
+  src: url("../fonts/rokkitt-800.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("../fonts/libre-franklin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 :root {
-  /* COLORES DE MARCA */
-  --tk-navy: #102a43;        /* barra superior */
-  --tk-blue: #1f5fbf;        /* color primario (botones, enlaces) */
-  --tk-blue-hover: #184c99;
-  --tk-blue-soft: #eef4fc;   /* fondo de seleccion / hover */
-  --tk-bg: #f5f7fa;          /* fondo de la pagina */
-  --tk-border: #dde3ea;      /* lineas y bordes */
-  --tk-text: #1f2933;
-  --tk-heading: #102a43;
-  --tk-muted: #616e7c;       /* textos secundarios */
+  --tk-negro: #1b1b1d;
+  --tk-amarillo: #ffd02e;
+  --tk-fondo: #ececec;
+  --tk-papel: #fff;
+  --tk-linea: #d2d2d2;
+  --tk-gris: #56565c;        /* textos secundarios */
+  --tk-progreso: #5a4a00;
 
-  /* COLORES DE PRIORIDAD */
-  --tk-red: #c62828;
-  --tk-amber: #b26a00;
-  --tk-green: #2e7d32;
+  --tk-alta: #c4261a;
+  --tk-media: #ff9d4d;
+  --tk-baja: #b5dfbf;
 
-  /* FORMAS (recuadros redondeados pero discretos) */
-  --tk-radius: 8px;
-  --tk-radius-sm: 6px;
-  --tk-shadow: 0 1px 2px rgba(16, 42, 67, .05);
+  --tk-letra-titulo: "Rokkitt", Rockwell, Georgia, serif;
+  --tk-esquina: 3px;
+  --tk-menu: 220px;
 
   /* BOOTSTRAP USA NUESTROS COLORES */
-  --bs-primary: var(--tk-blue);
-  --bs-primary-rgb: 31, 95, 191;
-  --bs-link-color: var(--tk-blue);
-  --bs-link-color-rgb: 31, 95, 191;
-  --bs-link-hover-color: var(--tk-blue-hover);
-  --bs-link-hover-color-rgb: 24, 76, 153;
-  --bs-body-color: var(--tk-text);
-  --bs-border-color: var(--tk-border);
-  --bs-border-radius: var(--tk-radius-sm);
-  --bs-body-font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bs-primary: var(--tk-negro);
+  --bs-primary-rgb: 27, 27, 29;
+  --bs-secondary-color: var(--tk-gris);
+  --bs-link-color: var(--tk-negro);
+  --bs-link-color-rgb: 27, 27, 29;
+  --bs-link-hover-color: #000;
+  --bs-link-hover-color-rgb: 0, 0, 0;
+  --bs-body-color: var(--tk-negro);
+  --bs-body-color-rgb: 27, 27, 29;
+  --bs-body-bg: var(--tk-fondo);
+  --bs-border-color: var(--tk-linea);
+  --bs-border-radius: var(--tk-esquina);
+  --bs-body-font-family: "Libre Franklin", "Segoe UI", system-ui, sans-serif;
 }
 
-html { font-size: 15px; }
+::selection { background: var(--tk-amarillo); color: var(--tk-negro); }
 
-/* EL FOOTER SIEMPRE ABAJO: el body es una columna y el main crece */
-body {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--tk-bg);
+body { min-height: 100vh; caret-color: var(--tk-negro); }
+
+h1, h2, h3, .h4, .h6 { font-weight: 700; text-wrap: balance; }
+h1 { font-family: var(--tk-letra-titulo); font-weight: 800; letter-spacing: -.02em; line-height: 1; word-spacing: -.08em; }
+a { text-underline-offset: .2em; }
+.text-secondary { color: var(--tk-gris) !important; }
+.text-danger { color: var(--tk-alta) !important; }
+
+/* ---------- ESTRUCTURA: MENU A LA IZQUIERDA, PAGINA A LA DERECHA ---------- */
+.tk-pagina { display: flex; flex-direction: column; min-width: 0; }
+.tk-main { flex: 1 0 auto; padding: 1.5rem 1rem 3rem; }
+
+@media (min-width: 992px) {
+  body { display: grid; grid-template-columns: var(--tk-menu) minmax(0, 1fr); }
+  .tk-main { padding: 2.1rem 2.5rem 3rem; }
+  .tk-contenido { max-width: 1320px; }
 }
-.tk-main { flex: 1 0 auto; }
 
-h1, h2, h3, h4, h5 { color: var(--tk-heading); font-weight: 600; }
-a { text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-/* ---------- BARRA SUPERIOR ---------- */
-.tk-navbar {
-  background: var(--tk-navy);
-  padding-block: .5rem;
-}
+/* ---------- MENU ---------- */
+.tk-navbar { background: var(--tk-negro); padding: .6rem 1rem; }
 .tk-navbar .navbar-brand {
   color: #fff;
-  font-weight: 600;
-  font-size: 1.05rem;
-  letter-spacing: .01em;
+  font: 800 1.85rem/1 var(--tk-letra-titulo);
+  letter-spacing: -.01em;
+  margin: 0;
 }
-.tk-navbar .navbar-brand:hover { color: #fff; text-decoration: none; }
-.tk-navbar .nav-link {
-  color: rgba(255, 255, 255, .75);
-  padding: .4rem .75rem !important;
-  border-radius: var(--tk-radius-sm);
-}
-.tk-navbar .nav-link:hover,
-.tk-navbar .nav-link:focus { color: #fff; background: rgba(255, 255, 255, .08); text-decoration: none; }
-/* PAGINA ACTUAL: TEXTO BLANCO + LINEA INFERIOR (LA PONE EL LAYOUT CON LA CLASE "active") */
-.tk-navbar .nav-link.active { color: #fff; box-shadow: inset 0 -2px 0 #6ea8fe; border-radius: 0; }
-.tk-navbar .navbar-toggler { border-color: rgba(255, 255, 255, .25); }
-/* BOTON "REGISTRARSE" CON BORDE */
-.tk-navbar .btn-register { color: #fff; border: 1px solid rgba(255, 255, 255, .4); padding: .3rem .8rem; }
-.tk-navbar .btn-register:hover { background: #fff; color: var(--tk-navy); text-decoration: none; }
+.tk-navbar .navbar-nav .nav-link { color: #fff; padding: .65rem .75rem; border-radius: var(--tk-esquina); text-align: left; width: 100%; }
+.tk-navbar .navbar-nav .nav-link:hover { background: #38383c; color: #fff; }
+/* PAGINA ACTUAL: COMO UNA HOJA DE PAPEL */
+.tk-navbar .navbar-nav .nav-link.active { background: #fff; color: var(--tk-negro); font-weight: 700; }
+.tk-navbar .navbar-toggler { border-color: #77777d; border-radius: var(--tk-esquina); }
+.tk-navbar .navbar-nav { gap: .25rem; }
+.tk-usuario { color: #fff; font-size: .875rem; padding: .5rem .75rem; overflow-wrap: anywhere; }
 /* ETIQUETA DE ROL JUNTO AL CORREO */
-.tk-role {
-  font-size: .72rem;
-  border: 1px solid rgba(255, 255, 255, .35);
-  color: #fff;
-  border-radius: 4px;
-  padding: .05rem .35rem;
-  margin-left: .35rem;
+.tk-role { display: inline-block; background: var(--tk-amarillo); color: var(--tk-negro); font-weight: 700; padding: .05rem .4rem; margin-top: .25rem; }
+
+@media (min-width: 992px) {
+  /* EL MENU SE QUEDA FIJO AL BAJAR POR LA PAGINA */
+  .tk-navbar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 1.9rem 1.1rem 1.25rem;
+    overflow-y: auto;
+  }
+  .tk-navbar .navbar-brand { padding: 0 .75rem; margin-bottom: 1.6rem; }
+  .tk-navbar .navbar-collapse { flex-direction: column; align-items: stretch; justify-content: space-between; }
+  .tk-navbar .navbar-nav { flex-direction: column; }
 }
 
-/* ---------- RECUADROS ---------- */
-.tk-card {
-  background: #fff;
-  border: 1px solid var(--tk-border);
-  border-radius: var(--tk-radius);
-  box-shadow: var(--tk-shadow);
+/* ---------- HOJA DE CALENDARIO (ver _Hoja.cshtml y _HojaHoy.cshtml) ---------- */
+.tk-hoja {
+  display: block;
+  width: 50px;
+  border: 1.5px solid var(--tk-negro);
+  background: var(--tk-papel);
+  color: var(--tk-negro);
+  text-align: center;
 }
-.tk-card-body { padding: 1.5rem; }
-/* CABECERA DE UN RECUADRO (titulo a la izquierda, enlace a la derecha) */
-.tk-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: .85rem 1.25rem;
-  border-bottom: 1px solid var(--tk-border);
-}
-.tk-card-header h2 { font-size: 1rem; margin: 0; }
+.tk-hoja-mes { display: block; background: var(--tk-amarillo); font-size: .75rem; font-weight: 700; line-height: 1rem; white-space: nowrap; }
+.tk-hoja-dia { display: block; font: 800 1.95rem/2.1rem var(--tk-letra-titulo); padding-top: 1px; font-variant-numeric: lining-nums; }
+/* TICKET CERRADO: LA HOJA PIERDE EL COLOR */
+.tk-cerrada .tk-hoja { border-color: #85858b; color: var(--tk-gris); }
+.tk-cerrada .tk-hoja-mes { background: var(--tk-gris); color: #fff; }
 
-/* AVISO TRAS CREAR, GUARDAR O ELIMINAR UN TICKET */
-.tk-notice {
-  background: var(--tk-blue-soft);
-  border: 1px solid #b8cff0;
-  border-radius: var(--tk-radius);
-  color: var(--tk-heading);
-  margin-bottom: 1.25rem;
-}
+/* LA HOJA GRANDE CON LA FECHA DE HOY */
+.tk-hoja-hoy { width: 100%; max-width: 270px; border-width: 2px; }
+.tk-hoja-hoy .tk-hoja-mes { font-size: 1.1rem; line-height: 1; padding: .8rem .5rem; }
+.tk-hoja-hoy .tk-hoja-dia { font-size: 11rem; line-height: .95; letter-spacing: -.04em; padding: 1rem 0 0; }
+.tk-hoja-semana { display: block; font-size: 1.1rem; font-weight: 700; padding-bottom: 1.1rem; }
 
-/* ENCABEZADO DE CADA PAGINA */
-.tk-page-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 1.25rem;
-}
-.tk-page-header h1 { font-size: 1.5rem; margin: 0; }
-.tk-page-header p { margin: .2rem 0 0; color: var(--tk-muted); }
-/* ENLACE "← VOLVER" */
-.tk-back { color: var(--tk-muted); font-size: .9rem; display: inline-block; margin-bottom: .75rem; }
-.tk-back:hover { color: var(--tk-blue); }
+/* PAGINAS CON LA HOJA GRANDE AL LADO (INICIO, LOGIN, REGISTRO) */
+.tk-con-hoja { display: grid; gap: 2rem 3rem; align-items: start; }
+.tk-con-hoja > * { min-width: 0; }
+@media (min-width: 768px) { .tk-con-hoja { grid-template-columns: 230px minmax(0, 1fr); } }
+/* EN CELULAR LA HOJA NO TAPA LO IMPORTANTE */
+@media (max-width: 767.98px) { .tk-con-hoja > .tk-hoja-hoy { display: none; } }
 
-/* ---------- FRANJA DE RESUMEN (Total / Abiertos / En progreso / Cerrados) ---------- */
-/* Un solo recuadro dividido en columnas con lineas verticales */
-.tk-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  background: #fff;
-  border: 1px solid var(--tk-border);
-  border-radius: var(--tk-radius);
-  box-shadow: var(--tk-shadow);
-  margin-bottom: 1.25rem;
-}
-@media (min-width: 768px) { .tk-stats { grid-template-columns: repeat(4, 1fr); } }
-.tk-stat { padding: .9rem 1.25rem; border-right: 1px solid var(--tk-border); }
-.tk-stat:last-child { border-right: 0; }
-/* EN CELULAR (2 COLUMNAS) SE AJUSTAN LAS LINEAS */
-@media (max-width: 767.98px) {
-  .tk-stat:nth-child(2) { border-right: 0; }
-  .tk-stat:nth-child(-n+2) { border-bottom: 1px solid var(--tk-border); }
-}
-.tk-stat-label { color: var(--tk-muted); font-size: .82rem; }
-.tk-stat-value { font-size: 1.5rem; font-weight: 600; color: var(--tk-heading); line-height: 1.3; }
+/* ---------- ENCABEZADO DE CADA PAGINA ---------- */
+.tk-page-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.tk-page-header > div { flex: 1 1 260px; }
+.tk-page-header h1 { font-size: 4rem; margin: 0; }
+.tk-page-header p { margin: .5rem 0 0; color: var(--tk-gris); max-width: 65ch; }
+@media (max-width: 767.98px) { .tk-page-header h1 { font-size: 3rem; } }
+.tk-back { display: inline-block; margin-bottom: 1rem; }
 
-/* EN EL LISTADO CADA CONTADOR ES UN ENLACE QUE FILTRA POR ESTADO */
-/* overflow: EL FONDO DEL FILTRO RESPETA LAS ESQUINAS REDONDEADAS */
-nav.tk-stats { overflow: hidden; }
-a.tk-stat { display: block; color: inherit; }
-a.tk-stat:hover { background: var(--tk-bg); text-decoration: none; }
+/* ---------- RECUADRO DE PAPEL ---------- */
+.tk-card { background: var(--tk-papel); }
+.tk-card-body { padding: 1.75rem; }
+.tk-subtitulo { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 1.75rem 0 .75rem; }
+.tk-subtitulo h2 { font-size: 1.25rem; margin: 0; }
+
+/* ---------- FILTROS POR ESTADO Y BUSCADOR ---------- */
+.tk-barra { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.tk-filtros { display: flex; }
+.tk-filtro {
+  padding: .55rem 1.1rem;
+  border: 1px solid var(--tk-negro);
+  margin-right: -1px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tk-filtro b { font-variant-numeric: tabular-nums; margin-left: .15rem; }
+.tk-filtro:hover { background: var(--tk-amarillo); }
 /* FILTRO ACTIVO */
-a.tk-stat[aria-current] { background: var(--tk-blue-soft); }
-a.tk-stat[aria-current] .tk-stat-label { color: var(--tk-blue); font-weight: 600; }
-a.tk-stat[aria-current] .tk-stat-value { color: var(--tk-blue); }
-
-/* ---------- BUSCADOR Y PAGINACION DEL LISTADO ---------- */
-.tk-toolbar, .tk-pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem 1rem;
-  padding: .75rem 1rem;
+.tk-filtro[aria-current] { background: var(--tk-negro); color: #fff; }
+.tk-search { display: flex; gap: .5rem; flex: 0 1 350px; }
+.tk-result { margin: 0 0 1rem; overflow-wrap: anywhere; }
+/* SI NO CABEN EN UNA FILA (CELULAR, O INICIO EN TABLET), LOS FILTROS OCUPAN DOS FILAS DE DOS */
+/* @container MIDE EL HUECO DONDE ESTAN LOS FILTROS, NO LA PANTALLA */
+.tk-barra, .tk-con-hoja > div { container-type: inline-size; }
+@container (max-width: 500px) {
+  .tk-filtros { display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 0 1px 1px 0; }
+  .tk-filtro { display: flex; justify-content: space-between; margin: 0 -1px -1px 0; padding-block: .65rem; }
+  .tk-search { flex: 1 1 100%; }
 }
-.tk-toolbar { border-bottom: 1px solid var(--tk-border); }
-.tk-pager { border-top: 1px solid var(--tk-border); }
-.tk-search { display: flex; gap: .5rem; flex: 1 1 260px; max-width: 420px; }
-.tk-result { color: var(--tk-muted); font-size: .9rem; margin: 0; overflow-wrap: anywhere; }
 
 /* ---------- TABLA ---------- */
 /* position: EVITA QUE EL TEXTO OCULTO "Acciones" ENSANCHE LA PAGINA EN CELULAR */
 .tk-card .table-responsive { position: relative; }
-.tk-table { margin: 0; font-size: .93rem; }
-.tk-table thead th {
-  background: #fafbfc;
-  color: var(--tk-muted);
-  font-size: .82rem;
-  font-weight: 600;
-  border-bottom: 1px solid var(--tk-border);
-  padding: .6rem 1rem;
-  white-space: nowrap;
-}
-.tk-table tbody td { padding: .7rem 1rem; vertical-align: middle; border-color: #edf0f3; }
+.tk-table { --bs-table-bg: transparent; --bs-table-color: var(--tk-negro); margin: 0; }
+.tk-table thead th { color: var(--tk-gris); font-size: .875rem; font-weight: 700; padding: .65rem 1rem; border-bottom: 1px solid var(--tk-linea); white-space: nowrap; }
+.tk-table tbody td { padding: .45rem 1rem; vertical-align: middle; border-color: var(--tk-linea); }
 .tk-table tbody tr:last-child td { border-bottom: 0; }
-.tk-table tbody tr.tk-row-clickable { cursor: pointer; }
-.tk-table tbody tr:hover > td { background: var(--tk-blue-soft); }
-/* TITULO + DESCRIPCION CORTADA CON "..." */
-.tk-title-cell { min-width: 200px; max-width: 380px; }
+.tk-row-clickable { cursor: pointer; }
+.tk-row-clickable:hover { background: #fff6d6; }
+.tk-id { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tk-title-cell { min-width: 220px; max-width: 420px; }
 /* EL TITULO ES UN BOTON QUE ABRE EL DETALLE, PERO SE VE COMO TEXTO */
-.tk-title-btn {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  color: var(--tk-text);
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.tk-row-clickable:hover .tk-title-btn { color: var(--tk-blue); text-decoration: underline; }
-.tk-title-btn:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 2px; border-radius: 2px; }
-.tk-title-cell small { display: block; color: var(--tk-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-title-btn { padding: 0; border: 0; background: none; font-size: 1.06rem; font-weight: 700; color: inherit; text-align: left; overflow-wrap: anywhere; }
+.tk-row-clickable:hover .tk-title-btn { text-decoration: underline; text-underline-offset: .2em; }
+.tk-title-cell small { display: block; font-size: .875rem; color: var(--tk-gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* NUMERO DEL TICKET (#0005) */
-.tk-id {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: .85rem;
-  color: var(--tk-muted);
-  white-space: nowrap;
-}
+/* PRIORIDAD: ETIQUETA DE COLOR CON SU NOMBRE */
+.tk-priority { display: inline-block; min-width: 68px; padding: .2rem .6rem; font-weight: 700; text-align: center; white-space: nowrap; }
+.tk-priority-alta  { background: var(--tk-alta); color: #fff; }
+.tk-priority-media { background: var(--tk-media); }
+.tk-priority-baja  { background: var(--tk-baja); }
 
-/* PRIORIDAD: PUNTO DE COLOR + TEXTO */
-.tk-priority { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
-.tk-priority::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tk-dot, #9aa5b1); }
-.tk-priority-alta  { --tk-dot: var(--tk-red); }
-.tk-priority-media { --tk-dot: var(--tk-amber); }
-.tk-priority-baja  { --tk-dot: var(--tk-green); }
+/* ESTADO: SOLO TEXTO, PARA NO COMPETIR CON LA PRIORIDAD */
+.tk-status { font-weight: 700; white-space: nowrap; }
+.tk-status-en-progreso { color: var(--tk-progreso); }
+.tk-status-cerrado { color: var(--tk-gris); font-weight: 400; }
 
-/* ESTADO: ETIQUETA DISCRETA CON BORDE */
-.tk-status {
-  display: inline-block;
-  padding: .1rem .5rem;
-  border: 1px solid;
-  border-radius: 4px;
-  font-size: .8rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.tk-status-abierto     { color: #1f5fbf; border-color: #b8cff0; background: #f3f7fd; }
-.tk-status-en-progreso { color: #8a5300; border-color: #f0d6a8; background: #fdf8ef; }
-.tk-status-cerrado     { color: #52606d; border-color: #d3d9e0; background: #f5f7fa; }
+/* BOTON ELIMINAR (SOLO ICONO) */
+.tk-icon-btn { width: 44px; height: 44px; display: inline-grid; place-items: center; padding: 0; border: 0; background: none; color: var(--tk-gris); border-radius: var(--tk-esquina); }
+.tk-icon-btn:hover { background: var(--tk-alta); color: #fff; }
 
-/* BOTONES DE ACCION EN LA TABLA (SOLO ICONO) */
-.tk-actions { display: flex; gap: .35rem; justify-content: flex-end; }
-.tk-icon-btn {
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  line-height: 1;
-  color: var(--tk-muted);
-}
-.tk-icon-btn:hover { color: var(--tk-blue); }
-.tk-icon-btn.tk-danger:hover { color: var(--tk-red); border-color: #f1c4c4; background: #fdf3f3; }
-/* BOOTSTRAP ICONS BAJA EL ICONO (vertical-align: -.125em) PARA ALINEARLO CON TEXTO. */
-/* EN UN BOTON SOLO-ICONO ESO LO DESCENTRA, ASI QUE SE ANULA AQUI. */
-.tk-icon-btn > i,
-.tk-icon-btn > i::before { display: block; line-height: 1; vertical-align: 0; }
+.tk-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: 1rem; border-top: 1px solid var(--tk-linea); }
+.tk-pager .tk-result { margin: 0; }
 
-/* TARJETAS EN CELULAR: CADA FILA DE LA TABLA SE ACOMODA COMO UN BLOQUE */
-/* Titulo arriba; debajo estado, prioridad y fecha; al final numero y creador */
+/* TARJETAS EN CELULAR: LA HOJA A LA IZQUIERDA Y LOS DATOS A LA DERECHA */
 @media (max-width: 767.98px) {
   .tk-table thead { display: none; }
   .tk-table, .tk-table tbody { display: block; }
   .tk-table tbody tr {
     display: grid;
-    grid-template-columns: auto auto 1fr auto;
+    grid-template-columns: 50px auto auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "titulo titulo    titulo  acciones"
-      "estado prioridad fecha   fecha"
-      "id     creador   creador creador";
+      "fecha titulo    titulo titulo acciones"
+      "fecha prioridad estado id     id"
+      "fecha creador   creador creador creador";
     align-items: center;
     gap: .5rem .9rem;
-    padding: .9rem 1rem;
-    border-bottom: 1px solid var(--tk-border);
+    padding: 1rem;
+    border-bottom: 1px solid var(--tk-linea);
   }
   .tk-table tbody tr:last-child { border-bottom: 0; }
   .tk-table tbody td { display: block; padding: 0; border: 0; min-width: 0; }
-  .tk-table tbody tr:hover > td { background: none; }
 
-  .tk-c-id        { grid-area: id; }
+  .tk-c-fecha     { grid-area: fecha; align-self: start; }
+  .tk-c-id        { grid-area: id; text-align: right; }
   .tk-c-titulo    { grid-area: titulo; max-width: none; }
   .tk-c-prioridad { grid-area: prioridad; }
   .tk-c-estado    { grid-area: estado; }
-  .tk-c-fecha     { grid-area: fecha; }
-  .tk-c-creador   { grid-area: creador; overflow-wrap: anywhere; }
+  .tk-c-creador   { grid-area: creador; font-size: .875rem; overflow-wrap: anywhere; }
   .tk-c-acciones  { grid-area: acciones; align-self: start; }
-  /* SIN ENCABEZADOS, EL CREADOR NECESITA SU ETIQUETA */
+  /* SIN ENCABEZADOS, EL NUMERO Y EL CREADOR NECESITAN SU ETIQUETA */
+  .tk-c-id::before { content: "N.º "; color: var(--tk-gris); }
   .tk-c-creador::before { content: "Creado por "; }
-
-  /* BOTON MAS GRANDE PARA EL DEDO */
-  .tk-actions .tk-icon-btn { width: 44px; height: 44px; }
 }
 
 /* ESTADO VACIO (cuando no hay tickets) */
-.tk-empty { text-align: center; padding: 3rem 1.5rem; color: var(--tk-muted); }
-.tk-empty h2 { font-size: 1.05rem; }
+.tk-empty { padding: 3rem 1.75rem; }
+.tk-empty h2 { font: 800 2.25rem/1 var(--tk-letra-titulo); word-spacing: -.08em; }
+
+/* LISTA DE TICKETS RECIENTES (INICIO) */
+.tk-list { list-style: none; margin: 0; padding: 0; }
+.tk-list li + li { border-top: 1px solid var(--tk-linea); }
+.tk-list a { display: flex; align-items: center; gap: 1rem; padding: .5rem 1rem; color: inherit; text-decoration: none; }
+.tk-list a:hover { background: #fff6d6; }
+.tk-list .tk-hoja { flex: none; }
+.tk-list-title { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+/* MISMO ANCHO PARA TODOS LOS ESTADOS: LAS PRIORIDADES QUEDAN EN COLUMNA */
+.tk-list .tk-status { min-width: 96px; }
+@media (max-width: 575.98px) {
+  .tk-list a { flex-wrap: wrap; gap: .3rem 1rem; }
+  .tk-list-title { flex-basis: calc(100% - 66px); }
+  /* LA PRIORIDAD QUEDA DEBAJO DEL TITULO, NO DE LA HOJA */
+  .tk-list .tk-priority { margin-left: 66px; }
+}
 
 /* ---------- BOTONES ---------- */
-.btn { border-radius: var(--tk-radius-sm); font-weight: 500; }
+.btn { --bs-btn-border-radius: var(--tk-esquina); --bs-btn-border-width: 1.5px; --bs-btn-font-weight: 700; --bs-btn-padding-y: .55rem; --bs-btn-padding-x: 1.15rem; }
+.btn-lg { --bs-btn-font-size: 1.06rem; --bs-btn-padding-y: .75rem; }
+/* PRINCIPAL: NEGRO, Y AMARILLO AL PASAR POR ENCIMA */
 .btn-primary {
-  --bs-btn-bg: var(--tk-blue);
-  --bs-btn-border-color: var(--tk-blue);
-  --bs-btn-hover-bg: var(--tk-blue-hover);
-  --bs-btn-hover-border-color: var(--tk-blue-hover);
-  --bs-btn-active-bg: var(--tk-blue-hover);
-  --bs-btn-active-border-color: var(--tk-blue-hover);
+  --bs-btn-bg: var(--tk-negro);
+  --bs-btn-border-color: var(--tk-negro);
+  --bs-btn-hover-color: var(--tk-negro);
+  --bs-btn-hover-bg: var(--tk-amarillo);
+  --bs-btn-hover-border-color: var(--tk-negro);
+  --bs-btn-active-color: var(--tk-negro);
+  --bs-btn-active-bg: #eebc0c;
+  --bs-btn-active-border-color: var(--tk-negro);
+  --bs-btn-disabled-bg: var(--tk-gris);
+  --bs-btn-disabled-border-color: var(--tk-gris);
 }
-/* BOTON SECUNDARIO: BLANCO CON BORDE */
+/* SECUNDARIO: SOLO BORDE */
 .btn-light {
-  --bs-btn-bg: #fff;
-  --bs-btn-border-color: #cbd2d9;
-  --bs-btn-hover-bg: #f5f7fa;
-  --bs-btn-hover-border-color: #b5bec8;
-  --bs-btn-active-bg: #eef1f4;
-  --bs-btn-color: var(--tk-text);
+  --bs-btn-color: var(--tk-negro);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--tk-negro);
+  --bs-btn-hover-bg: var(--tk-amarillo);
+  --bs-btn-hover-border-color: var(--tk-negro);
+  --bs-btn-active-bg: #eebc0c;
+  --bs-btn-active-border-color: var(--tk-negro);
+}
+.btn-danger {
+  --bs-btn-bg: var(--tk-alta);
+  --bs-btn-border-color: var(--tk-alta);
+  --bs-btn-hover-bg: #9c1b11;
+  --bs-btn-hover-border-color: #9c1b11;
+  --bs-btn-active-bg: #7d140c;
+  --bs-btn-active-border-color: #7d140c;
 }
 
 /* ---------- FORMULARIOS ---------- */
-.form-label { font-weight: 600; font-size: .9rem; }
-.form-control, .form-select { border-color: #cbd2d9; }
-.form-control:focus, .form-select:focus { border-color: var(--tk-blue); box-shadow: 0 0 0 .2rem rgba(31, 95, 191, .15); }
-.field-validation-error { font-size: .85rem; }
+.form-label, .tk-campo label { display: block; font-weight: 700; margin-bottom: .4rem; }
+.form-control, .form-select { background-color: var(--tk-papel); border: 1.5px solid var(--tk-negro); border-radius: 0; padding-block: .55rem; }
+.form-control::placeholder { color: #6a6a70; }
+.form-control:disabled { background: var(--tk-fondo); border-color: #85858b; }
+.form-control:focus, .form-select:focus { border-color: var(--tk-negro); box-shadow: 0 0 0 3px var(--tk-amarillo); }
+.form-control.input-validation-error { border-color: var(--tk-alta); }
+.field-validation-error { display: block; margin-top: .35rem; font-size: .9rem; font-weight: 600; }
+.form-check-input { border: 1.5px solid var(--tk-negro); }
+.form-check-input:checked { background-color: var(--tk-negro); border-color: var(--tk-negro); }
+.form-check-input:focus { box-shadow: 0 0 0 3px var(--tk-amarillo); }
+.tk-formulario { max-width: 720px; }
 
 /* FOCO VISIBLE PARA TECLADO */
-.btn:focus-visible, .nav-link:focus-visible, a:focus-visible {
-  outline: 2px solid #6ea8fe;
+a:focus-visible, .btn:focus-visible, .tk-title-btn:focus-visible, .tk-icon-btn:focus-visible {
+  outline: 3px solid var(--tk-negro);
   outline-offset: 2px;
   box-shadow: none;
 }
+.tk-filtro:focus-visible { position: relative; z-index: 1; }
+.tk-list a:focus-visible { outline-offset: -3px; }
+.tk-navbar a:focus-visible, .tk-navbar button:focus-visible { outline: 3px solid var(--tk-amarillo); outline-offset: 2px; box-shadow: none; }
 
-/* EN LOS CONTADORES EL FOCO VA POR DENTRO PARA QUE EL RECUADRO NO LO RECORTE */
-a.tk-stat:focus-visible { outline-color: var(--tk-blue); outline-offset: -3px; }
+/* ---------- AVISOS ---------- */
+.alert { border-radius: 0; border-width: 1.5px; }
+.alert-danger { background: #fff; border-color: var(--tk-alta); color: #9c1b11; font-weight: 600; }
+.alert-warning { background: #fff; border-color: var(--tk-negro); color: var(--tk-negro); }
+.tk-notice { background: var(--tk-amarillo); border-color: var(--tk-negro); color: var(--tk-negro); font-weight: 600; }
+.validation-summary-valid { display: none; }
+.alert ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- MODALES ---------- */
-.modal-content { border: 1px solid var(--tk-border); border-radius: var(--tk-radius); box-shadow: 0 12px 32px rgba(16, 42, 67, .18); }
-.modal-header { border-bottom-color: var(--tk-border); }
-.modal-footer { border-top-color: var(--tk-border); }
-
-/* MODAL DE DETALLE: LINEA AZUL ARRIBA COMO UNICO ACENTO */
-.tk-detail .modal-content { border-top: 3px solid var(--tk-blue); }
-.tk-detail .modal-header { align-items: flex-start; padding: 1.1rem 1.5rem; }
-.tk-detail .modal-title { font-size: 1.2rem; overflow-wrap: anywhere; margin-top: .15rem; }
+.modal { --bs-modal-border-radius: 0; --bs-modal-inner-border-radius: 0; --bs-modal-border-width: 2px; --bs-modal-border-color: var(--tk-negro); --bs-modal-bg: var(--tk-papel); --bs-modal-header-border-color: var(--tk-linea); --bs-modal-footer-border-color: var(--tk-linea); }
+.modal-header, .modal-body, .modal-footer { padding-inline: 1.5rem; }
+.modal-body { padding-block: 1.25rem 1.5rem; }
+.modal-title { font-size: 1.35rem; overflow-wrap: anywhere; }
+.btn-close:focus { box-shadow: 0 0 0 3px var(--tk-amarillo); }
+/* DETALLE: LA HOJA DEL TICKET, EN GRANDE, JUNTO AL TITULO */
+.tk-detail .modal-header { align-items: flex-start; gap: 1.25rem; padding-block: 1.5rem; }
+.tk-detail .tk-hoja { width: 92px; border-width: 2px; }
+.tk-detail .tk-hoja-mes { font-size: .95rem; line-height: 1.6rem; }
+.tk-detail .tk-hoja-dia { font-size: 3.75rem; line-height: 3.9rem; }
+.tk-detail .modal-title { font-size: 1.6rem; line-height: 1.2; }
+@media (max-width: 575.98px) {
+  .tk-detail .tk-hoja { width: 64px; }
+  .tk-detail .tk-hoja-dia { font-size: 2.5rem; line-height: 2.7rem; }
+  .tk-detail .modal-title { font-size: 1.25rem; }
+}
 /* LISTA DE DATOS: ETIQUETA A LA IZQUIERDA, VALOR A LA DERECHA */
-.tk-fields { display: grid; grid-template-columns: 130px 1fr; gap: .55rem 1rem; margin: 0 0 1.25rem; }
-.tk-fields dt { color: var(--tk-muted); font-weight: 400; font-size: .9rem; }
+.tk-fields { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: .75rem 1rem; align-items: center; margin: 0 0 1.5rem; }
+.tk-fields dt { font-weight: 400; color: var(--tk-gris); }
 .tk-fields dd { margin: 0; overflow-wrap: anywhere; }
 .tk-fields .form-select { max-width: 220px; }
-/* ALINEA LA ETIQUETA CON EL CENTRO DE SU SELECTOR */
-.tk-fields dt:has(label) { align-self: center; }
-.tk-detail-desc {
-  white-space: pre-wrap;        /* RESPETA LOS SALTOS DE LINEA DE LA DESCRIPCION */
-  overflow-wrap: anywhere;
-  background: #fafbfc;
-  border: 1px solid var(--tk-border);
-  border-radius: var(--tk-radius-sm);
-  padding: .9rem 1rem;
-  max-height: 300px;
-  overflow-y: auto;
-  line-height: 1.6;
-  margin: 0;
-}
-.tk-section-title { font-size: .9rem; font-weight: 600; color: var(--tk-heading); margin-bottom: .5rem; }
+.tk-section-title { font-size: 1rem; margin-bottom: .4rem; }
+/* pre-wrap: RESPETA LOS SALTOS DE LINEA DE LA DESCRIPCION */
+.tk-detail-desc { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; max-width: 70ch; margin: 0; }
 
-/* ---------- INICIO ---------- */
-/* LISTA DE TICKETS RECIENTES */
-.tk-list { list-style: none; margin: 0; padding: 0; }
-.tk-list li { border-bottom: 1px solid #edf0f3; }
-.tk-list li:last-child { border-bottom: 0; }
-.tk-list a {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: .7rem 1.25rem;
-  color: var(--tk-text);
-}
-.tk-list a:hover { background: var(--tk-blue-soft); text-decoration: none; }
-.tk-list .tk-list-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ---------- LOGIN, REGISTRO Y AVISOS SUELTOS ---------- */
+.tk-auth { max-width: 470px; }
+.tk-auth h1, .tk-portada h1 { font-size: 3rem; margin-bottom: .75rem; }
+.tk-portada { max-width: 560px; }
+.tk-portada p { font-size: 1.125rem; }
 
-/* ---------- LOGIN / REGISTRO ---------- */
-.tk-auth { max-width: 420px; margin: 1.5rem auto 2rem; }
-
-/* MENU DE "TU CUENTA": LA SECCION ACTUAL USA EL AZUL DE LA APP */
-.nav-pills { --bs-nav-pills-link-active-bg: var(--tk-blue); }
+/* ---------- TU CUENTA: SECCIONES ---------- */
+.tk-secciones .nav { --bs-nav-link-color: var(--tk-negro); --bs-nav-link-hover-color: var(--tk-negro); --bs-nav-pills-border-radius: 0; --bs-nav-pills-link-active-bg: var(--tk-negro); }
+.tk-secciones .nav-link { font-weight: 600; padding: .6rem .9rem; }
+.tk-secciones .nav-link:not(.active):hover { background: var(--tk-amarillo); }
+.tk-cuenta form { max-width: 460px; }
 
 /* ---------- PIE DE PAGINA ---------- */
-.tk-footer { color: var(--tk-muted); font-size: .85rem; border-top: 1px solid var(--tk-border); background: #fff; padding: 1rem 0; margin-top: 2rem; }
-.tk-footer a { color: var(--tk-muted); }
+.tk-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: 1.1rem 1rem; font-size: .9rem; color: var(--tk-gris); }
+.tk-footer a { color: inherit; }
+@media (min-width: 992px) { .tk-footer { padding-inline: 2.5rem; } }
 
 /* MENOS MOVIMIENTO SI EL USUARIO LO PREFIERE (ajuste de accesibilidad del sistema) */
 @media (prefers-reduced-motion: reduce) {
