@@ -1,0 +1,10 @@
+@* HOJA DE CALENDARIO GRANDE CON LA FECHA DE HOY (INICIO, LOGIN Y REGISTRO) *@
+@{
+    var es = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
+    var hoy = DateTime.Now;
+}
+<time class="tk-hoja tk-hoja-hoy" datetime="@hoy.ToString("yyyy-MM-dd")">
+    <span class="tk-hoja-mes">@hoy.ToString("MMMM yyyy", es)</span>
+    <span class="tk-hoja-dia">@hoy.Day</span>
+    <span class="tk-hoja-semana">@hoy.ToString("dddd", es)</span>
+</time>
