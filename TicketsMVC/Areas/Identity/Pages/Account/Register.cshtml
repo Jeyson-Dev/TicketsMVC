@@ -6,10 +6,13 @@
     ViewData["Title"] = "Crear cuenta";
 }
 
-<!-- tk-auth: RECUADRO CENTRADO Y ANGOSTO PARA FORMULARIOS DE ACCESO -->
+<!-- tk-auth: RECUADRO ANGOSTO PARA FORMULARIOS DE ACCESO -->
+<!-- tk-con-hoja: PONE LA HOJA DE HOY A LA IZQUIERDA (SE OCULTA EN CELULAR) -->
+<div class="tk-con-hoja">
+<partial name="_HojaHoy" />
 <div class="tk-auth">
     <div class="tk-card tk-card-body">
-        <h1 class="h3 mb-1">Crear cuenta</h1>
+        <h1>Crear cuenta</h1>
         <p class="text-secondary mb-4">Regístrate para reportar y seguir tus tickets.</p>
 
         <!-- EL FORMULARIO SE ENVIA A OnPostAsync DE RegisterModel -->
@@ -18,34 +21,35 @@
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
             <!-- CORREO (SE USA TAMBIEN COMO NOMBRE DE USUARIO) -->
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nombre@empresa.com" />
+            <div class="tk-campo mb-3">
                 <label asp-for="Input.Email">Correo electrónico</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nombre@empresa.com" />
                 <span asp-validation-for="Input.Email" class="text-danger"></span>
             </div>
 
             <!-- CONTRASEÑA (MINIMO 8 CARACTERES, SEGUN Program.cs) -->
             <!-- autocomplete="new-password": EL NAVEGADOR PUEDE SUGERIR UNA CONTRASEÑA SEGURA -->
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="contraseña" />
+            <div class="tk-campo mb-3">
                 <label asp-for="Input.Password">Contraseña</label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" />
                 <span asp-validation-for="Input.Password" class="text-danger"></span>
             </div>
 
             <!-- CONFIRMACION: DEBE SER IGUAL A LA CONTRASEÑA ([Compare] EN EL MODELO) -->
-            <div class="form-floating mb-4">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="contraseña" />
+            <div class="tk-campo mb-4">
                 <label asp-for="Input.ConfirmPassword">Confirmar contraseña</label>
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" />
                 <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
             </div>
             <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Crear cuenta</button>
         </form>
 
         <!-- ENLACE AL LOGIN PARA QUIEN YA TIENE CUENTA -->
-        <p class="text-center text-secondary small mt-4 mb-0">
+        <p class="mt-4 mb-0">
             ¿Ya tienes cuenta? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Inicia sesión</a>
         </p>
     </div>
+</div>
 </div>
 
 <!-- VALIDACION EN EL NAVEGADOR -->
