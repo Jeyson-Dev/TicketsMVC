@@ -2,7 +2,7 @@
 @* LISTADO DE TICKETS *@
 @* - El controlador decide QUE tickets llegan: Admin recibe todos, User solo los suyos. *@
 @* - Esta vista decide COMO se ven y que botones aparecen segun el rol. *@
-@model IEnumerable<TicketsMVC.Models.Ticket>
+@model TicketsMVC.Models.ListadoTickets
 @* UserManager SE USA PARA CONVERTIR EL UsuarioId DE CADA TICKET EN UN CORREO *@
 @inject UserManager<IdentityUser> UserManager
 @{
@@ -11,14 +11,16 @@
     // SE CALCULA UNA SOLA VEZ Y SE REUTILIZA EN TODA LA VISTA
     bool esAdmin = User.IsInRole("Admin");
 
-    // LOS MAS RECIENTES PRIMERO (PARA CAMBIAR EL ORDEN, MODIFICA ESTA LINEA)
-    var tickets = Model.OrderByDescending(t => t.FechaCreacion).ToList();
+    // EL FILTRO, EL ORDEN Y LA PAGINACION SE HACEN EN TicketsService.ObtenerListadoAsync
 
-    // CONTADORES PARA LA FRANJA DE RESUMEN
-    int total = tickets.Count;
-    int abiertos = tickets.Count(t => t.Estado == "Abierto");
-    int enProgreso = tickets.Count(t => t.Estado == "En Progreso");
-    int cerrados = tickets.Count(t => t.Estado == "Cerrado");
+    // CONTADORES QUE FILTRAN: (texto, estado que se envia en la URL, cantidad)
+    var filtros = new (string Texto, string? Estado, int Cantidad)[]
+    {
+        ("Total", null, Model.Total),
+        ("Abiertos", "Abierto", Model.Abiertos),
+        ("En progreso", "En Progreso", Model.EnProgreso),
+        ("Cerrados", "Cerrado", Model.Cerrados)
+    };
 
     // SOLO EL ADMIN NECESITA SABER QUIEN CREO CADA TICKET
     // Se traen todos los correos en UNA sola consulta (Id -> Email)
@@ -35,23 +37,59 @@
 <div class="tk-page-header">
     <div>
         <h1>@(esAdmin ? "Tickets" : "Mis tickets")</h1>
-        <p>@(esAdmin ? "Todos los tickets registrados. Haz clic en uno para ver su detalle." : "Los tickets que has reportado.")</p>
+        <p>@(esAdmin ? "Todos los tickets, con los abiertos y más urgentes primero. Haz clic en uno para ver su detalle." : "Los tickets que has reportado.")</p>
     </div>
     <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">Nuevo ticket</a>
 </div>
 
 <!-- FRANJA DE RESUMEN: UN SOLO RECUADRO DIVIDIDO EN 4 (2 EN CELULAR) -->
-<div class="tk-stats">
-    <div class="tk-stat"><div class="tk-stat-label">Total</div><div class="tk-stat-value">@total</div></div>
-    <div class="tk-stat"><div class="tk-stat-label">Abiertos</div><div class="tk-stat-value">@abiertos</div></div>
-    <div class="tk-stat"><div class="tk-stat-label">En progreso</div><div class="tk-stat-value">@enProgreso</div></div>
-    <div class="tk-stat"><div class="tk-stat-label">Cerrados</div><div class="tk-stat-value">@cerrados</div></div>
-</div>
+<!-- CADA CONTADOR ES UN ENLACE QUE FILTRA POR ESE ESTADO; aria-current MARCA EL FILTRO ACTIVO -->
+<nav class="tk-stats" aria-label="Filtrar por estado">
+    @foreach (var f in filtros)
+    {
+        <a class="tk-stat" asp-action="Index" asp-route-estado="@f.Estado" asp-route-buscar="@Model.Buscar"
+           aria-current="@(Model.Estado == f.Estado ? "true" : null)">
+            <div class="tk-stat-label">@f.Texto</div>
+            <div class="tk-stat-value">@f.Cantidad</div>
+        </a>
+    }
+</nav>
 
 <!-- LISTADO -->
 <!-- overflow-hidden: HACE QUE LA TABLA RESPETE LAS ESQUINAS REDONDEADAS DEL RECUADRO -->
 <div class="tk-card overflow-hidden">
-    @if (total == 0)
+    @if (Model.Total > 0 || Model.HayFiltros)
+    {
+        <!-- BUSCADOR: method="get" PONE LA BUSQUEDA EN LA URL Y CONSERVA EL FILTRO DE ESTADO -->
+        <div class="tk-toolbar">
+            <form class="tk-search" asp-action="Index" method="get" role="search">
+                @if (Model.Estado != null)
+                {
+                    <input type="hidden" name="estado" value="@Model.Estado" />
+                }
+                <input type="search" name="buscar" value="@Model.Buscar" class="form-control" maxlength="100"
+                       placeholder="Título o número" aria-label="Buscar por título o número" />
+                <button type="submit" class="btn btn-light">Buscar</button>
+            </form>
+            @if (Model.HayFiltros)
+            {
+                <p class="tk-result">
+                    @Model.Resultados @(Model.Resultados == 1 ? "resultado" : "resultados")@(Model.Buscar != null ? $" para “{Model.Buscar}”" : "")
+                    · <a asp-action="Index">Quitar filtros</a>
+                </p>
+            }
+        </div>
+    }
+
+    @if (Model.Resultados == 0 && Model.HayFiltros)
+    {
+        <!-- HAY FILTROS PERO NINGUN TICKET COINCIDE -->
+        <div class="tk-empty">
+            <h2>Ningún ticket coincide</h2>
+            <p class="mb-0">Prueba con otra palabra, con el número del ticket o con otro estado.</p>
+        </div>
+    }
+    else if (Model.Resultados == 0)
     {
         <!-- ESTADO VACIO -->
         <div class="tk-empty">
@@ -81,7 +119,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var ticket in tickets)
+                    @foreach (var ticket in Model.Tickets)
                     {
                         // BUSCA EL CORREO DEL CREADOR; LOS TICKETS VIEJOS SIN UsuarioId MUESTRAN "Sin asignar"
                         string creador = correos.TryGetValue(ticket.UsuarioId, out var correo) ? correo : "Sin asignar";
@@ -144,6 +182,26 @@
                 </tbody>
             </table>
         </div>
+
+        @if (Model.TotalPaginas > 1)
+        {
+            <!-- PAGINACION: CONSERVA EL FILTRO Y LA BUSQUEDA -->
+            <nav class="tk-pager" aria-label="Páginas del listado">
+                <p class="tk-result">Página @Model.Pagina de @Model.TotalPaginas</p>
+                <div class="d-flex gap-2">
+                    @if (Model.Pagina > 1)
+                    {
+                        <a class="btn btn-light" asp-action="Index" asp-route-estado="@Model.Estado"
+                           asp-route-buscar="@Model.Buscar" asp-route-pagina="@(Model.Pagina - 1)">Anterior</a>
+                    }
+                    @if (Model.Pagina < Model.TotalPaginas)
+                    {
+                        <a class="btn btn-light" asp-action="Index" asp-route-estado="@Model.Estado"
+                           asp-route-buscar="@Model.Buscar" asp-route-pagina="@(Model.Pagina + 1)">Siguiente</a>
+                    }
+                </div>
+            </nav>
+        }
     }
 </div>
 

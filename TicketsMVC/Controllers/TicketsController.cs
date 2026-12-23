@@ -19,25 +19,16 @@ namespace TicketsMVC.Controllers
         }
 
         // TRAE EL LISTADO DE TICKETS
-        public async Task<IActionResult> Index()
+        // Los filtros llegan por la URL: /Tickets?estado=Abierto&buscar=pantalla&pagina=2
+        public async Task<IActionResult> Index(string? estado, string? buscar, int pagina = 1)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            // Si es Admin ve todos (null), si es User solo puede ver los suyos
+            string? userId = User.IsInRole("Admin")
+                ? null
+                : User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
 
-            // Si es Admin ve todos, si es User solo puede ver los suyos
-            if(User.IsInRole("Admin"))
-            {
-                // TRAEMOS LA LISTA DE TICKETS
-                var tickets = await _service.ObtenerTicketsAsync();
-                // PASAMOS LA LISTA AL VIEW
-                return View(tickets);
-            }
-            else
-            {
-                // TRAEMOS LA LISTA DE TICKETS DEL USUARIO ACTUAL
-                var userTickets = await _service.ObtenerTicketsPorUsuarioAsync(userId);
-                // PASAMOS LA LISTA AL VIEW
-                return View(userTickets);
-            }
+            var listado = await _service.ObtenerListadoAsync(userId, estado, buscar, pagina);
+            return View(listado);
         }
 
         // MUESTRA EL FORMULARIO VACIO
