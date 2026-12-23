@@ -20,27 +20,12 @@
 	<div class="tk-card tk-card-body">
 		<!-- ENVIA LOS CAMBIOS A LA ACCION POST Edit DEL CONTROLADOR -->
 		<form asp-action="Edit" method="post">
-			<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-			<!-- CAMPOS OCULTOS: Id INDICA QUE TICKET SE EDITA; -->
-			<!-- FechaCreacion SOLO SE USA PARA MOSTRARLA SI EL FORMULARIO VUELVE CON ERRORES. -->
-			<!-- El creador (UsuarioId) no viaja aqui: el servicio conserva el de la base de datos. -->
+			<!-- Id INDICA QUE TICKET SE EDITA. SOLO SE ENVIAN ESTADO Y PRIORIDAD -->
 			<input type="hidden" asp-for="Id" />
-			<input type="hidden" asp-for="FechaCreacion" />
 
-			<!-- TITULO -->
-			<div class="mb-3">
-				<label asp-for="Titulo" class="form-label">Título</label>
-				<input asp-for="Titulo" class="form-control" />
-				<span asp-validation-for="Titulo" class="text-danger"></span>
-			</div>
-
-			<!-- DESCRIPCION -->
-			<div class="mb-3">
-				<label asp-for="Descripcion" class="form-label">Descripción</label>
-				<textarea asp-for="Descripcion" class="form-control" rows="5"></textarea>
-				<span asp-validation-for="Descripcion" class="text-danger"></span>
-			</div>
+			<!-- TITULO Y DESCRIPCION: SOLO LECTURA, SON LO QUE ESCRIBIO EL USUARIO -->
+			<h2 class="h5 text-break">@Model.Titulo</h2>
+			<p class="tk-detail-desc mb-3">@Model.Descripcion</p>
 
 			<!-- DOS COLUMNAS EN PANTALLAS MEDIANAS, UNA EN CELULAR -->
 			<div class="row">
@@ -73,8 +58,3 @@
 		</form>
 	</div>
 </div>
-
-<!-- VALIDACION EN EL NAVEGADOR -->
-@section Scripts {
-	<partial name="_ValidationScriptsPartial" />
-}
