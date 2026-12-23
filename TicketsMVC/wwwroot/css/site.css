@@ -157,6 +157,30 @@ a:hover { text-decoration: underline; }
 .tk-stat-label { color: var(--tk-muted); font-size: .82rem; }
 .tk-stat-value { font-size: 1.5rem; font-weight: 600; color: var(--tk-heading); line-height: 1.3; }
 
+/* EN EL LISTADO CADA CONTADOR ES UN ENLACE QUE FILTRA POR ESTADO */
+/* overflow: EL FONDO DEL FILTRO RESPETA LAS ESQUINAS REDONDEADAS */
+nav.tk-stats { overflow: hidden; }
+a.tk-stat { display: block; color: inherit; }
+a.tk-stat:hover { background: var(--tk-bg); text-decoration: none; }
+/* FILTRO ACTIVO */
+a.tk-stat[aria-current] { background: var(--tk-blue-soft); }
+a.tk-stat[aria-current] .tk-stat-label { color: var(--tk-blue); font-weight: 600; }
+a.tk-stat[aria-current] .tk-stat-value { color: var(--tk-blue); }
+
+/* ---------- BUSCADOR Y PAGINACION DEL LISTADO ---------- */
+.tk-toolbar, .tk-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  padding: .75rem 1rem;
+}
+.tk-toolbar { border-bottom: 1px solid var(--tk-border); }
+.tk-pager { border-top: 1px solid var(--tk-border); }
+.tk-search { display: flex; gap: .5rem; flex: 1 1 260px; max-width: 420px; }
+.tk-result { color: var(--tk-muted); font-size: .9rem; margin: 0; overflow-wrap: anywhere; }
+
 /* ---------- TABLA ---------- */
 /* position: EVITA QUE EL TEXTO OCULTO "Acciones" ENSANCHE LA PAGINA EN CELULAR */
 .tk-card .table-responsive { position: relative; }
@@ -263,6 +287,9 @@ a:hover { text-decoration: underline; }
   outline-offset: 2px;
   box-shadow: none;
 }
+
+/* EN LOS CONTADORES EL FOCO VA POR DENTRO PARA QUE EL RECUADRO NO LO RECORTE */
+a.tk-stat:focus-visible { outline-color: var(--tk-blue); outline-offset: -3px; }
 
 /* ---------- MODALES ---------- */
 .modal-content { border: 1px solid var(--tk-border); border-radius: var(--tk-radius); box-shadow: 0 12px 32px rgba(16, 42, 67, .18); }
