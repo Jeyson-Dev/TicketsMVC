@@ -1,0 +1,13 @@
+@page
+@* CUENTA BLOQUEADA POR DEMASIADOS INTENTOS *@
+@model LockoutModel
+@{
+    ViewData["Title"] = "Cuenta bloqueada";
+}
+
+<div class="tk-auth">
+    <div class="tk-card tk-card-body">
+        <h1 class="h3 mb-2">@ViewData["Title"]</h1>
+        <p class="text-secondary mb-0">Hubo demasiados intentos fallidos. Espera unos minutos y vuelve a intentarlo.</p>
+    </div>
+</div>

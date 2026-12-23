@@ -1,0 +1,14 @@
+@page
+@* SE MUESTRA AL ENTRAR EN UNA PAGINA SIN PERMISO (EJ.: UN USER EN UNA ACCION DE ADMIN) *@
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<div class="tk-auth">
+    <div class="tk-card tk-card-body">
+        <h1 class="h3 mb-2">@ViewData["Title"]</h1>
+        <p class="text-secondary">Tu cuenta no tiene permiso para ver esta página.</p>
+        <a asp-area="" asp-controller="Tickets" asp-action="Index" class="btn btn-primary">Ir a mis tickets</a>
+    </div>
+</div>
