@@ -44,6 +44,7 @@
   --tk-letra-titulo: "Rokkitt", Rockwell, Georgia, serif;
   --tk-esquina: 3px;
   --tk-menu: 220px;
+  --tk-ancho: 1800px;       /* ancho maximo del contenido en monitores muy grandes */
 
   /* BOOTSTRAP USA NUESTROS COLORES */
   --bs-primary: var(--tk-negro);
@@ -78,7 +79,15 @@ a { text-underline-offset: .2em; }
 @media (min-width: 992px) {
   body { display: grid; grid-template-columns: var(--tk-menu) minmax(0, 1fr); }
   .tk-main { padding: 2.1rem 2.5rem 3rem; }
-  .tk-contenido { max-width: 1320px; }
+}
+
+/* ANCHO DEL CONTENIDO: SIEMPRE CENTRADO, PARA QUE EN PANTALLAS GRANDES NO SOBRE ESPACIO A UN LADO */
+.tk-contenido { width: 100%; max-width: var(--tk-ancho); margin-inline: auto; }
+/* "TU CUENTA" SON FORMULARIOS CORTOS: UN BLOQUE MAS ESTRECHO */
+.tk-contenido:has(.tk-cuenta) { max-width: 1080px; }
+/* PAGINAS CORTAS (LOGIN, REGISTRO, AVISOS): TAMBIEN CENTRADAS EN VERTICAL */
+@media (min-width: 992px) {
+  .tk-main:has(.tk-auth, .tk-portada) { display: grid; align-items: center; }
 }
 
 /* ---------- MENU ---------- */
@@ -132,7 +141,7 @@ a { text-underline-offset: .2em; }
 .tk-cerrada .tk-hoja-mes { background: var(--tk-gris); color: #fff; }
 
 /* LA HOJA GRANDE CON LA FECHA DE HOY */
-.tk-hoja-hoy { width: 100%; max-width: 270px; border-width: 2px; }
+.tk-hoja-hoy { width: 100%; border-width: 2px; }
 .tk-hoja-hoy .tk-hoja-mes { font-size: 1.1rem; line-height: 1; padding: .8rem .5rem; }
 .tk-hoja-hoy .tk-hoja-dia { font-size: 11rem; line-height: .95; letter-spacing: -.04em; padding: 1rem 0 0; }
 .tk-hoja-semana { display: block; font-size: 1.1rem; font-weight: 700; padding-bottom: 1.1rem; }
@@ -140,7 +149,19 @@ a { text-underline-offset: .2em; }
 /* PAGINAS CON LA HOJA GRANDE AL LADO (INICIO, LOGIN, REGISTRO) */
 .tk-con-hoja { display: grid; gap: 2rem 3rem; align-items: start; }
 .tk-con-hoja > * { min-width: 0; }
-@media (min-width: 768px) { .tk-con-hoja { grid-template-columns: 230px minmax(0, 1fr); } }
+@media (min-width: 768px) {
+  .tk-con-hoja { grid-template-columns: 230px minmax(0, 1fr); }
+  /* CON UN FORMULARIO O TEXTO CORTO, LA PAREJA HOJA + CONTENIDO VA CENTRADA */
+  .tk-con-hoja:has(> .tk-auth, > .tk-portada) { grid-template-columns: 230px minmax(0, 520px); justify-content: center; }
+  .tk-con-hoja:has(> .tk-formulario) { grid-template-columns: 230px minmax(0, 860px); justify-content: center; }
+}
+/* EN MONITORES GRANDES LA HOJA CRECE */
+@media (min-width: 1600px) {
+  .tk-con-hoja { grid-template-columns: 320px minmax(0, 1fr); column-gap: 4rem; }
+  .tk-con-hoja:has(> .tk-auth, > .tk-portada) { grid-template-columns: 320px minmax(0, 560px); }
+  .tk-con-hoja:has(> .tk-formulario) { grid-template-columns: 320px minmax(0, 960px); }
+  .tk-hoja-hoy .tk-hoja-dia { font-size: 15rem; }
+}
 /* EN CELULAR LA HOJA NO TAPA LO IMPORTANTE */
 @media (max-width: 767.98px) { .tk-con-hoja > .tk-hoja-hoy { display: none; } }
 
@@ -194,7 +215,15 @@ a { text-underline-offset: .2em; }
 .tk-row-clickable { cursor: pointer; }
 .tk-row-clickable:hover { background: #fff6d6; }
 .tk-id { font-weight: 700; font-variant-numeric: tabular-nums; }
-.tk-title-cell { min-width: 220px; max-width: 420px; }
+/* max-width: 0 DEJA QUE LA DESCRIPCION SE CORTE CON "..." EN VEZ DE ENSANCHAR LA TABLA */
+.tk-title-cell { min-width: 180px; max-width: 0; }
+/* CON SITIO DE SOBRA, EL TITULO SE QUEDA CASI LA MITAD DE LA TABLA */
+@media (min-width: 1200px) { .tk-title-cell { width: 45%; } }
+/* EN TABLET SE JUNTAN LAS COLUMNAS PARA NO TENER QUE DESPLAZAR LA TABLA */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .tk-table thead th, .tk-table tbody td { padding-inline: .5rem; }
+  .tk-table .tk-c-creador { overflow-wrap: anywhere; min-width: 110px; }
+}
 /* EL TITULO ES UN BOTON QUE ABRE EL DETALLE, PERO SE VE COMO TEXTO */
 .tk-title-btn { padding: 0; border: 0; background: none; font-size: 1.06rem; font-weight: 700; color: inherit; text-align: left; overflow-wrap: anywhere; }
 .tk-row-clickable:hover .tk-title-btn { text-decoration: underline; text-underline-offset: .2em; }
@@ -260,6 +289,7 @@ a { text-underline-offset: .2em; }
 .tk-list a:hover { background: #fff6d6; }
 .tk-list .tk-hoja { flex: none; }
 .tk-list-title { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.tk-list-title small { display: block; font-size: .875rem; font-weight: 400; color: var(--tk-gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* MISMO ANCHO PARA TODOS LOS ESTADOS: LAS PRIORIDADES QUEDAN EN COLUMNA */
 .tk-list .tk-status { min-width: 96px; }
 @media (max-width: 575.98px) {
@@ -315,7 +345,6 @@ a { text-underline-offset: .2em; }
 .form-check-input { border: 1.5px solid var(--tk-negro); }
 .form-check-input:checked { background-color: var(--tk-negro); border-color: var(--tk-negro); }
 .form-check-input:focus { box-shadow: 0 0 0 3px var(--tk-amarillo); }
-.tk-formulario { max-width: 720px; }
 
 /* FOCO VISIBLE PARA TECLADO */
 a:focus-visible, .btn:focus-visible, .tk-title-btn:focus-visible, .tk-icon-btn:focus-visible {
@@ -362,21 +391,20 @@ a:focus-visible, .btn:focus-visible, .tk-title-btn:focus-visible, .tk-icon-btn:f
 .tk-detail-desc { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; max-width: 70ch; margin: 0; }
 
 /* ---------- LOGIN, REGISTRO Y AVISOS SUELTOS ---------- */
-.tk-auth { max-width: 470px; }
+.tk-auth { width: 100%; max-width: 560px; margin-inline: auto; }
 .tk-auth h1, .tk-portada h1 { font-size: 3rem; margin-bottom: .75rem; }
-.tk-portada { max-width: 560px; }
 .tk-portada p { font-size: 1.125rem; }
 
 /* ---------- TU CUENTA: SECCIONES ---------- */
 .tk-secciones .nav { --bs-nav-link-color: var(--tk-negro); --bs-nav-link-hover-color: var(--tk-negro); --bs-nav-pills-border-radius: 0; --bs-nav-pills-link-active-bg: var(--tk-negro); }
 .tk-secciones .nav-link { font-weight: 600; padding: .6rem .9rem; }
 .tk-secciones .nav-link:not(.active):hover { background: var(--tk-amarillo); }
-.tk-cuenta form { max-width: 460px; }
 
 /* ---------- PIE DE PAGINA ---------- */
 .tk-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: 1.1rem 1rem; font-size: .9rem; color: var(--tk-gris); }
 .tk-footer a { color: inherit; }
-@media (min-width: 992px) { .tk-footer { padding-inline: 2.5rem; } }
+/* EL PIE SE ALINEA CON EL CONTENIDO */
+@media (min-width: 992px) { .tk-footer { padding-inline: max(2.5rem, calc((100% - var(--tk-ancho)) / 2)); } }
 
 /* MENOS MOVIMIENTO SI EL USUARIO LO PREFIERE (ajuste de accesibilidad del sistema) */
 @media (prefers-reduced-motion: reduce) {
