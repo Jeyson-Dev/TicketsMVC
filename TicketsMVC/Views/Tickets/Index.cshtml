@@ -103,11 +103,12 @@
     }
     else
     {
-        <!-- table-responsive: EN CELULAR LA TABLA SE DESLIZA DE LADO EN VEZ DE ROMPERSE -->
+        <!-- EN CELULAR CADA FILA SE MUESTRA COMO UNA TARJETA (ver "TARJETAS EN CELULAR" en site.css) -->
+        <!-- table-responsive: EN TABLET LA TABLA SE DESLIZA DE LADO SI NO CABE -->
         <div class="table-responsive">
             <table class="table tk-table">
                 <thead>
-                    <!-- SI AGREGAS UNA COLUMNA AQUI, AGREGA TAMBIEN SU <td> EN LAS FILAS DE ABAJO -->
+                    <!-- SI AGREGAS UNA COLUMNA AQUI, AGREGA TAMBIEN SU <td> ABAJO Y SU LUGAR EN LA TARJETA (site.css) -->
                     <tr>
                         <th scope="col">N.º</th>
                         <th scope="col">Título</th>
@@ -124,8 +125,8 @@
                 <tbody>
                     @foreach (var ticket in Model.Tickets)
                     {
-                        // BUSCA EL CORREO DEL CREADOR; LOS TICKETS VIEJOS SIN UsuarioId MUESTRAN "Sin asignar"
-                        string creador = correos.TryGetValue(ticket.UsuarioId, out var correo) ? correo : "Sin asignar";
+                        // BUSCA EL CORREO DEL CREADOR; LOS TICKETS VIEJOS SIN UsuarioId MUESTRAN "Desconocido"
+                        string creador = correos.TryGetValue(ticket.UsuarioId, out var correo) ? correo : "Desconocido";
 
                         @* data-*: GUARDAN LOS DATOS DEL TICKET; EL SCRIPT DE ABAJO LOS LEE PARA LLENAR EL MODAL *@
                         @* Si quieres mostrar un dato nuevo en el modal: agrega aqui data-algo="..." y leelo con d.algo *@
@@ -138,20 +139,20 @@
                             data-fecha="@ticket.FechaCreacion.ToString("dd/MM/yyyy HH:mm")"
                             data-creador="@creador">
                             @* NUMERO CON 4 DIGITOS: 5 -> #0005 *@
-                            <td><span class="tk-id">#@ticket.Id.ToString("D4")</span></td>
+                            <td class="tk-c-id"><span class="tk-id">#@ticket.Id.ToString("D4")</span></td>
                             @* EL TITULO ES UN BOTON: ASI EL DETALLE TAMBIEN SE ABRE CON TECLADO Y LECTOR DE PANTALLA *@
-                            <td class="tk-title-cell">
+                            <td class="tk-c-titulo tk-title-cell">
                                 <button type="button" class="tk-title-btn" data-bs-toggle="modal" data-bs-target="#modalDetalle">@ticket.Titulo</button>
                                 <small>@ticket.Descripcion</small>
                             </td>
                             @* PRIORIDAD: "Alta" -> CLASE tk-priority-alta (PUNTO ROJO EN site.css) *@
-                            <td><span class="tk-priority tk-priority-@ticket.Prioridad.ToLower()">@ticket.Prioridad</span></td>
-                            <td><span class="tk-status @ClaseEstado(ticket.Estado)">@ticket.Estado</span></td>
-                            <td class="text-nowrap text-secondary">@ticket.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                            <td class="tk-c-prioridad"><span class="tk-priority tk-priority-@ticket.Prioridad.ToLower()">@ticket.Prioridad</span></td>
+                            <td class="tk-c-estado"><span class="tk-status @ClaseEstado(ticket.Estado)">@ticket.Estado</span></td>
+                            <td class="tk-c-fecha text-nowrap text-secondary">@ticket.FechaCreacion.ToString("dd/MM/yyyy")</td>
                             @if (esAdmin)
                             {
-                                <td class="text-secondary">@creador</td>
-                                <td>
+                                <td class="tk-c-creador text-secondary">@creador</td>
+                                <td class="tk-c-acciones">
                                     <div class="tk-actions">
                                         <button type="button" class="btn btn-light tk-icon-btn tk-danger"
                                                 data-bs-toggle="modal" data-bs-target="#modalEliminar"
