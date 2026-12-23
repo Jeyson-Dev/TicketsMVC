@@ -30,6 +30,7 @@ namespace TicketsMVC
                     options.Password.RequireUppercase = false; // No requiere mayusculas
                 })
                 .AddRoles<IdentityRole>() // Agrega el sistema de roles a nuestro proyecto
+                .AddErrorDescriber<ErroresIdentity>() // Mensajes de error en español
                 .AddEntityFrameworkStores<ApplicationDbContext>(); //
 
             // Habilitar paginas de razor
