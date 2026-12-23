@@ -1,0 +1,36 @@
+@page
+@* CAMBIAR O VERIFICAR EL CORREO (NECESITA UN SERVICIO DE ENVIO DE CORREOS CONFIGURADO) *@
+@model EmailModel
+@{
+    ViewData["Title"] = "Correo";
+    ViewData["ActivePage"] = ManageNavPages.Email;
+}
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<partial name="_StatusMessage" for="StatusMessage" />
+<form id="email-form" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="form-floating mb-2">
+        <input asp-for="Email" class="form-control" placeholder="correo" disabled />
+        <label asp-for="Email">Correo actual</label>
+    </div>
+    @if (Model.IsEmailConfirmed)
+    {
+        <p class="text-secondary small">Correo verificado.</p>
+    }
+    else
+    {
+        <!-- formnovalidate: PARA VERIFICAR NO HACE FALTA ESCRIBIR UN CORREO NUEVO -->
+        <button type="submit" asp-page-handler="SendVerificationEmail" formnovalidate class="btn btn-link px-0 mb-3">Enviar correo de verificación</button>
+    }
+    <div class="form-floating mb-3">
+        <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="texto" />
+        <label asp-for="Input.NewEmail"></label>
+        <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
+    </div>
+    <button type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary">Cambiar correo</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
