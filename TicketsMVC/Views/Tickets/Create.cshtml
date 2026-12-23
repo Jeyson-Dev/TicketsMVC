@@ -3,7 +3,9 @@
 	ViewData["Title"] = "Nuevo ticket";
 }
 
-<!-- tk-formulario: ANCHO MAXIMO PARA QUE EL FORMULARIO NO SE ESTIRE DEMASIADO -->
+<!-- tk-con-hoja: LA HOJA DE HOY (LA FECHA QUE TENDRA EL TICKET) A LA IZQUIERDA Y EL FORMULARIO A LA DERECHA -->
+<div class="tk-con-hoja">
+<partial name="_HojaHoy" />
 <div class="tk-formulario">
 	<!-- ENLACE PARA REGRESAR AL LISTADO -->
 	<a asp-action="Index" class="tk-back">Volver a tickets</a>
@@ -57,6 +59,7 @@
 			</div>
 		</form>
 	</div>
+</div>
 </div>
 
 <!-- VALIDACION EN EL NAVEGADOR (MUESTRA ERRORES ANTES DE ENVIAR) -->
