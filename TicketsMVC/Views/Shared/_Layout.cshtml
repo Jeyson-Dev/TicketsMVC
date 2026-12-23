@@ -64,6 +64,24 @@
     <!-- tk-main CRECE PARA QUE EL FOOTER QUEDE SIEMPRE ABAJO -->
     <main role="main" class="tk-main py-4">
         <div class="container">
+            <!-- AVISO TRAS CREAR, GUARDAR O ELIMINAR -->
+            <!-- El controlador lo escribe en TempData["Mensaje"] y se muestra una sola vez -->
+            @if (TempData["Mensaje"] is string mensaje)
+            {
+                <div class="alert alert-dismissible tk-notice" id="aviso">
+                    <!-- role="status": EL LECTOR DE PANTALLA LEE EL TEXTO CUANDO CAMBIA -->
+                    <span role="status">@mensaje</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+                </div>
+                <script>
+                    // SE VUELVE A ESCRIBIR EL TEXTO AL CARGAR PARA QUE EL LECTOR DE PANTALLA LO ANUNCIE
+                    window.addEventListener('load', function () {
+                        const texto = document.querySelector('#aviso [role="status"]');
+                        if (texto) texto.textContent = texto.textContent;
+                    });
+                </script>
+            }
+
             <!-- AQUI SE INSERTA LA VISTA QUE SE ESTA MOSTRANDO -->
             @RenderBody()
         </div>
