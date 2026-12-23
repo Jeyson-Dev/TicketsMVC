@@ -1,0 +1,17 @@
+@page
+@* DESACTIVAR LA VERIFICACION EN DOS PASOS *@
+@model Disable2faModel
+@{
+    ViewData["Title"] = "Desactivar verificación en dos pasos";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<partial name="_StatusMessage" for="StatusMessage" />
+<div class="alert alert-warning" role="alert">
+    <strong>Para entrar bastará con tu contraseña.</strong>
+    La clave de tu app no cambia. Si quieres cambiarla, <a asp-page="./ResetAuthenticator">restablece la clave</a>.
+</div>
+<form method="post">
+    <button class="btn btn-danger" type="submit">Desactivar</button>
+</form>

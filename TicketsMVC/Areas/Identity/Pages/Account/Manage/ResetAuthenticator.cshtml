@@ -1,0 +1,17 @@
+@page
+@* RESTABLECER LA CLAVE DE LA APP *@
+@model ResetAuthenticatorModel
+@{
+    ViewData["Title"] = "Restablecer clave";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<partial name="_StatusMessage" for="StatusMessage" />
+<div class="alert alert-warning" role="alert">
+    <strong>Tu app de autenticación dejará de funcionar hasta que la configures de nuevo.</strong>
+    La verificación en dos pasos se desactiva hasta que verifiques la app con la clave nueva.
+</div>
+<form method="post">
+    <button class="btn btn-danger" type="submit">Restablecer clave</button>
+</form>

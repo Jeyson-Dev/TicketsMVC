@@ -1,0 +1,17 @@
+@page
+@* CREAR CODIGOS DE RECUPERACION NUEVOS *@
+@model GenerateRecoveryCodesModel
+@{
+    ViewData["Title"] = "Generar códigos de recuperación";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<partial name="_StatusMessage" for="StatusMessage" />
+<div class="alert alert-warning" role="alert">
+    <strong>Los códigos anteriores dejarán de funcionar.</strong> Guarda los nuevos en un lugar seguro. Si pierdes tu teléfono y no tienes estos códigos, no podrás entrar en tu cuenta.
+</div>
+<p>Esto no cambia la clave de tu app. Para cambiarla, <a asp-page="./ResetAuthenticator">restablece la clave</a>.</p>
+<form method="post">
+    <button class="btn btn-primary" type="submit">Generar códigos</button>
+</form>

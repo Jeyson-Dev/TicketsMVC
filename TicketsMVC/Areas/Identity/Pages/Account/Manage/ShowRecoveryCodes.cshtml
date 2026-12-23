@@ -1,0 +1,19 @@
+@page
+@* MUESTRA LOS CODIGOS DE RECUPERACION (SOLO UNA VEZ) *@
+@model ShowRecoveryCodesModel
+@{
+    ViewData["Title"] = "Códigos de recuperación";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<partial name="_StatusMessage" for="StatusMessage" />
+<div class="alert alert-warning" role="alert">
+    <strong>Guarda estos códigos en un lugar seguro.</strong> Si pierdes tu teléfono y no tienes estos códigos, no podrás entrar en tu cuenta.
+</div>
+<ul class="list-unstyled">
+    @foreach (var codigo in Model.RecoveryCodes)
+    {
+        <li><code>@codigo</code></li>
+    }
+</ul>

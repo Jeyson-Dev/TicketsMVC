@@ -1,0 +1,35 @@
+@page
+@* CONECTAR UNA APP DE AUTENTICACION *@
+@model EnableAuthenticatorModel
+@{
+    ViewData["Title"] = "Configurar app de autenticación";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<partial name="_StatusMessage" for="StatusMessage" />
+<ol>
+    <li class="mb-3">
+        Instala una app de autenticación:
+        Microsoft Authenticator (<a href="https://go.microsoft.com/fwlink/?Linkid=825072">Android</a>, <a href="https://go.microsoft.com/fwlink/?Linkid=825073">iOS</a>)
+        o Google Authenticator (<a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2">Android</a>, <a href="https://itunes.apple.com/us/app/google-authenticator/id388497605?mt=8">iOS</a>).
+    </li>
+    <li class="mb-3">
+        Añade una cuenta en la app y escribe esta clave. Los espacios y las mayúsculas no importan.
+        <div class="mt-2"><kbd class="text-break">@Model.SharedKey</kbd></div>
+    </li>
+    <li>Escribe aquí el código que te muestra la app.</li>
+</ol>
+<form id="send-code" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Code" class="form-control" autocomplete="one-time-code" aria-required="true" placeholder="texto" />
+        <label asp-for="Input.Code"></label>
+        <span asp-validation-for="Input.Code" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Verificar código</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

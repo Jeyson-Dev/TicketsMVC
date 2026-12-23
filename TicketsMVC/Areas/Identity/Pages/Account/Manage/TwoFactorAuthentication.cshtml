@@ -1,0 +1,48 @@
+@page
+@* VERIFICACION EN DOS PASOS: ACTIVAR, DESACTIVAR Y CODIGOS DE RECUPERACION *@
+@model TwoFactorAuthenticationModel
+@{
+    ViewData["Title"] = "Verificación en dos pasos";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<partial name="_StatusMessage" for="StatusMessage" />
+<p class="text-secondary">Además de la contraseña, al entrar se pide un código de una app de tu teléfono.</p>
+
+@if (Model.Is2faEnabled)
+{
+    <!-- AVISO SI QUEDAN POCOS CODIGOS DE RECUPERACION -->
+    @if (Model.RecoveryCodesLeft <= 3)
+    {
+        <div class="alert alert-warning" role="alert">
+            @(Model.RecoveryCodesLeft == 0 ? "No te quedan códigos de recuperación." : Model.RecoveryCodesLeft == 1 ? "Te queda 1 código de recuperación." : $"Te quedan {Model.RecoveryCodesLeft} códigos de recuperación.")
+            <a asp-page="./GenerateRecoveryCodes">Generar códigos nuevos</a>
+        </div>
+    }
+
+    <p><strong>Está activada.</strong></p>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @if (Model.IsMachineRemembered)
+        {
+            <form method="post">
+                <button type="submit" class="btn btn-light">Olvidar este navegador</button>
+            </form>
+        }
+        <a asp-page="./GenerateRecoveryCodes" class="btn btn-light">Generar códigos de recuperación</a>
+        <a asp-page="./Disable2fa" class="btn btn-light">Desactivar</a>
+    </div>
+}
+
+<h3 class="h6">App de autenticación</h3>
+<div class="d-flex flex-wrap gap-2">
+    @if (!Model.HasAuthenticator)
+    {
+        <a asp-page="./EnableAuthenticator" class="btn btn-primary">Añadir app de autenticación</a>
+    }
+    else
+    {
+        <a asp-page="./EnableAuthenticator" class="btn btn-primary">Configurar app de autenticación</a>
+        <a asp-page="./ResetAuthenticator" class="btn btn-light">Restablecer clave</a>
+    }
+</div>
