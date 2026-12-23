@@ -1,0 +1,11 @@
+@* AVISO TRAS GUARDAR: ROJO SI EL MENSAJE EMPIEZA POR "Error" *@
+@model string
+
+@if (!string.IsNullOrEmpty(Model))
+{
+    var clase = Model.StartsWith("Error") ? "alert-danger" : "tk-notice";
+    <div class="alert @clase alert-dismissible" role="status">
+        @Model
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+    </div>
+}

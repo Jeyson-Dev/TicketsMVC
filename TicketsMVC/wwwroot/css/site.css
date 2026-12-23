@@ -395,6 +395,9 @@ a.tk-stat:focus-visible { outline-color: var(--tk-blue); outline-offset: -3px; }
 /* ---------- LOGIN / REGISTRO ---------- */
 .tk-auth { max-width: 420px; margin: 1.5rem auto 2rem; }
 
+/* MENU DE "TU CUENTA": LA SECCION ACTUAL USA EL AZUL DE LA APP */
+.nav-pills { --bs-nav-pills-link-active-bg: var(--tk-blue); }
+
 /* ---------- PIE DE PAGINA ---------- */
 .tk-footer { color: var(--tk-muted); font-size: .85rem; border-top: 1px solid var(--tk-border); background: #fff; padding: 1rem 0; margin-top: 2rem; }
 .tk-footer a { color: var(--tk-muted); }

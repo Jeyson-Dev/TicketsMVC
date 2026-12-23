@@ -1,0 +1,27 @@
+@* PLANTILLA DE "TU CUENTA": MENU A LA IZQUIERDA Y LA PAGINA ELEGIDA A LA DERECHA *@
+@{
+    // SE DIBUJA DENTRO DE LA PLANTILLA PRINCIPAL DE LA APP
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="tk-page-header">
+    <div>
+        <h1>Tu cuenta</h1>
+        <p>Cambia tus datos y la seguridad de tu cuenta.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-3">
+        <partial name="_ManageNav" />
+    </div>
+    <div class="col-md-9">
+        <div class="tk-card tk-card-body">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
