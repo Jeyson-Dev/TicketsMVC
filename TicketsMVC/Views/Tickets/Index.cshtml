@@ -45,45 +45,43 @@
     <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">Nuevo ticket</a>
 </div>
 
-<!-- FRANJA DE RESUMEN: UN SOLO RECUADRO DIVIDIDO EN 4 (2 EN CELULAR) -->
+<div class="tk-barra">
 <!-- CADA CONTADOR ES UN ENLACE QUE FILTRA POR ESE ESTADO; aria-current MARCA EL FILTRO ACTIVO -->
-<nav class="tk-stats" aria-label="Filtrar por estado">
+<nav class="tk-filtros" aria-label="Filtrar por estado">
     @foreach (var f in filtros)
     {
-        <a class="tk-stat" asp-action="Index" asp-route-estado="@f.Estado" asp-route-buscar="@Model.Buscar"
+        <a class="tk-filtro" asp-action="Index" asp-route-estado="@f.Estado" asp-route-buscar="@Model.Buscar"
            aria-current="@(Model.Estado == f.Estado ? "true" : null)">
-            <div class="tk-stat-label">@f.Texto</div>
-            <div class="tk-stat-value">@f.Cantidad</div>
+            @f.Texto <b>@f.Cantidad</b>
         </a>
     }
 </nav>
 
-<!-- LISTADO -->
-<!-- overflow-hidden: HACE QUE LA TABLA RESPETE LAS ESQUINAS REDONDEADAS DEL RECUADRO -->
-<div class="tk-card overflow-hidden">
-    @if (Model.Total > 0 || Model.HayFiltros)
-    {
-        <!-- BUSCADOR: method="get" PONE LA BUSQUEDA EN LA URL Y CONSERVA EL FILTRO DE ESTADO -->
-        <div class="tk-toolbar">
-            <form class="tk-search" asp-action="Index" method="get" role="search">
-                @if (Model.Estado != null)
-                {
-                    <input type="hidden" name="estado" value="@Model.Estado" />
-                }
-                <input type="search" name="buscar" value="@Model.Buscar" class="form-control" maxlength="100"
-                       placeholder="Título o número" aria-label="Buscar por título o número" />
-                <button type="submit" class="btn btn-light">Buscar</button>
-            </form>
-            @if (Model.HayFiltros)
-            {
-                <p class="tk-result">
-                    @Model.Resultados @(Model.Resultados == 1 ? "resultado" : "resultados")@(Model.Buscar != null ? $" para “{Model.Buscar}”" : "")
-                    · <a asp-action="Index">Quitar filtros</a>
-                </p>
-            }
-        </div>
-    }
+@if (Model.Total > 0 || Model.HayFiltros)
+{
+    <!-- BUSCADOR: method="get" PONE LA BUSQUEDA EN LA URL Y CONSERVA EL FILTRO DE ESTADO -->
+    <form class="tk-search" asp-action="Index" method="get" role="search">
+        @if (Model.Estado != null)
+        {
+            <input type="hidden" name="estado" value="@Model.Estado" />
+        }
+        <input type="search" name="buscar" value="@Model.Buscar" class="form-control" maxlength="100"
+               placeholder="Título o número" aria-label="Buscar por título o número" />
+        <button type="submit" class="btn btn-light">Buscar</button>
+    </form>
+}
+</div>
 
+@if (Model.HayFiltros)
+{
+    <p class="tk-result">
+        @Model.Resultados @(Model.Resultados == 1 ? "resultado" : "resultados")@(Model.Buscar != null ? $" para “{Model.Buscar}”" : "")
+        · <a asp-action="Index">Quitar filtros</a>
+    </p>
+}
+
+<!-- LISTADO -->
+<div class="tk-card">
     @if (Model.Resultados == 0 && Model.HayFiltros)
     {
         <!-- HAY FILTROS PERO NINGUN TICKET COINCIDE -->
@@ -110,11 +108,11 @@
                 <thead>
                     <!-- SI AGREGAS UNA COLUMNA AQUI, AGREGA TAMBIEN SU <td> ABAJO Y SU LUGAR EN LA TARJETA (site.css) -->
                     <tr>
+                        <th scope="col">Fecha</th>
                         <th scope="col">N.º</th>
                         <th scope="col">Título</th>
                         <th scope="col">Prioridad</th>
                         <th scope="col">Estado</th>
-                        <th scope="col">Fecha</th>
                         @if (esAdmin)
                         {
                             <th scope="col">Creado por</th>
@@ -130,7 +128,7 @@
 
                         @* data-*: GUARDAN LOS DATOS DEL TICKET; EL SCRIPT DE ABAJO LOS LEE PARA LLENAR EL MODAL *@
                         @* Si quieres mostrar un dato nuevo en el modal: agrega aqui data-algo="..." y leelo con d.algo *@
-                        <tr class="tk-row-clickable"
+                        <tr class="tk-row-clickable @(ticket.Estado == "Cerrado" ? "tk-cerrada" : "")"
                             data-id="@ticket.Id"
                             data-titulo="@ticket.Titulo"
                             data-descripcion="@ticket.Descripcion"
@@ -138,29 +136,29 @@
                             data-estado="@ticket.Estado"
                             data-fecha="@ticket.FechaCreacion.ToString("dd/MM/yyyy HH:mm")"
                             data-creador="@creador">
-                            @* NUMERO CON 4 DIGITOS: 5 -> #0005 *@
-                            <td class="tk-c-id"><span class="tk-id">#@ticket.Id.ToString("D4")</span></td>
+                            @* HOJA DE CALENDARIO CON EL DIA EN QUE SE CREO (ver _Hoja.cshtml) *@
+                            <td class="tk-c-fecha"><partial name="_Hoja" model="ticket.FechaCreacion" /></td>
+                            <td class="tk-c-id"><span class="tk-id">@ticket.Id</span></td>
                             @* EL TITULO ES UN BOTON: ASI EL DETALLE TAMBIEN SE ABRE CON TECLADO Y LECTOR DE PANTALLA *@
                             <td class="tk-c-titulo tk-title-cell">
                                 <button type="button" class="tk-title-btn" data-bs-toggle="modal" data-bs-target="#modalDetalle">@ticket.Titulo</button>
                                 <small>@ticket.Descripcion</small>
                             </td>
-                            @* PRIORIDAD: "Alta" -> CLASE tk-priority-alta (PUNTO ROJO EN site.css) *@
+                            @* PRIORIDAD: "Alta" -> CLASE tk-priority-alta (ETIQUETA ROJA EN site.css) *@
                             <td class="tk-c-prioridad"><span class="tk-priority tk-priority-@ticket.Prioridad.ToLower()">@ticket.Prioridad</span></td>
                             <td class="tk-c-estado"><span class="tk-status @ClaseEstado(ticket.Estado)">@ticket.Estado</span></td>
-                            <td class="tk-c-fecha text-nowrap text-secondary">@ticket.FechaCreacion.ToString("dd/MM/yyyy")</td>
                             @if (esAdmin)
                             {
-                                <td class="tk-c-creador text-secondary">@creador</td>
+                                <td class="tk-c-creador">@creador</td>
                                 <td class="tk-c-acciones">
-                                    <div class="tk-actions">
-                                        <button type="button" class="btn btn-light tk-icon-btn tk-danger"
-                                                data-bs-toggle="modal" data-bs-target="#modalEliminar"
-                                                data-id="@ticket.Id" data-titulo="@ticket.Titulo"
-                                                title="Eliminar" aria-label="Eliminar ticket @ticket.Id">
-                                            <i class="bi bi-trash3" aria-hidden="true"></i>
-                                        </button>
-                                    </div>
+                                    <button type="button" class="tk-icon-btn"
+                                            data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                                            data-id="@ticket.Id" data-titulo="@ticket.Titulo"
+                                            title="Eliminar" aria-label="Eliminar ticket @ticket.Id">
+                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+                                            <path d="M3 5.5h14M7.500 5.500V3h5v2.500M5 5.500 5.750 17h8.500L15 5.500M8.250 9v4.750M11.750 9v4.750" />
+                                        </svg>
+                                    </button>
                                 </td>
                             }
                         </tr>
@@ -195,18 +193,20 @@
 <!-- Hay UN solo modal para todos los tickets: empieza vacio y el script lo llena -->
 <!-- con los datos de la fila elegida. Cada id="detalle..." es un hueco a llenar. -->
 <!-- El Admin puede cambiar estado y prioridad; el User solo los ve. -->
-<!-- tk-detail: AGREGA LA LINEA AZUL ARRIBA | modal-dialog-scrollable: SI LA DESCRIPCION ES LARGA, SE DESPLAZA -->
+<!-- tk-detail: MUESTRA LA HOJA DEL TICKET EN GRANDE | modal-dialog-scrollable: SI LA DESCRIPCION ES LARGA, SE DESPLAZA -->
 <div class="modal fade tk-detail" id="modalDetalle" tabindex="-1" aria-labelledby="detalleTitulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <div class="me-3">
+                <!-- EL SCRIPT COPIA AQUI LA HOJA DE CALENDARIO DE LA FILA -->
+                <div id="detalleHoja"></div>
+                <div>
                     <span class="tk-id" id="detalleId"></span>
                     <h2 class="modal-title" id="detalleTitulo"></h2>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body px-4">
+            <div class="modal-body">
                 <!-- LISTA DE DATOS: <dt> = ETIQUETA, <dd> = VALOR (2 COLUMNAS, ver .tk-fields) -->
                 <dl class="tk-fields">
                     @if (esAdmin)
@@ -248,7 +248,7 @@
                     <dd id="detalleFecha"></dd>
                 </dl>
 
-                <div class="tk-section-title">Descripción</div>
+                <h3 class="tk-section-title">Descripción</h3>
                 <p class="tk-detail-desc" id="detalleDescripcion"></p>
             </div>
             <div class="modal-footer">
@@ -276,7 +276,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title h5" id="modalEliminarLabel">Eliminar ticket</h2>
+                    <h2 class="modal-title" id="modalEliminarLabel">Eliminar ticket</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
@@ -318,9 +318,12 @@
             // e.relatedTarget = EL BOTON DEL TITULO; LOS DATOS ESTAN EN SU FILA
             // dataset = SUS ATRIBUTOS data-*  (data-titulo -> d.titulo, data-creador -> d.creador)
             botonOrigen = e.relatedTarget;
-            const d = botonOrigen.closest('tr').dataset;
+            const fila = botonOrigen.closest('tr');
+            const d = fila.dataset;
 
-            document.getElementById('detalleId').textContent = '#' + d.id.padStart(4, '0');
+            document.getElementById('detalleHoja').replaceChildren(fila.querySelector('.tk-hoja').cloneNode(true));
+
+            document.getElementById('detalleId').textContent = 'N.º ' + d.id;
             document.getElementById('detalleTitulo').textContent = d.titulo;
             document.getElementById('detalleFecha').textContent = d.fecha;
             document.getElementById('detalleDescripcion').textContent = d.descripcion;
