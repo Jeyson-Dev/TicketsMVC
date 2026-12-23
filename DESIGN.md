@@ -34,13 +34,14 @@ Un calendario de pared. Cada ticket lleva su **hoja de calendario** (mes en una 
 Rokkitt 800 para títulos de página, marca y números de las hojas. Libre Franklin para todo lo demás. Las dos están en `wwwroot/fonts`.
 
 ## Piezas
-- **Hoja** (`_Hoja.cshtml`): listado, recientes y detalle. **Hoja de hoy** (`_HojaHoy.cshtml`): Inicio, login y registro; se oculta en celular.
+- **Hoja** (`_Hoja.cshtml`): listado, recientes y detalle. **Hoja de hoy** (`_HojaHoy.cshtml`): Inicio, login, registro y nuevo ticket; se oculta en celular.
 - **Filtros** unidos con su cantidad; si no caben pasan a 2 × 2.
 - **Campos:** etiqueta encima, borde negro, foco amarillo.
 - **Recuadros:** papel blanco sin borde, sombra ni esquinas redondeadas.
 
 ## Pantallas
 Menú lateral de 220px desde 992px; por debajo, barra superior con botón. La tabla pasa a tarjetas por debajo de 768px.
+El contenido va siempre centrado: listado e Inicio usan hasta 1800px; login, registro, nuevo ticket y cuenta son bloques más estrechos. Nunca pegar un bloque estrecho a la izquierda.
 
 ## Evitar
 Sombras, degradados, esquinas muy redondeadas, etiquetas pequeñas sobre los títulos y color sin significado.
