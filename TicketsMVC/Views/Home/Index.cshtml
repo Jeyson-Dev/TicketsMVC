@@ -15,19 +15,18 @@
 
 @if (!conSesion)
 {
-    <!-- ===== SIN SESION: BIENVENIDA SENCILLA Y ACCESO ===== -->
-    <div class="row justify-content-center">
-        <div class="col-lg-7">
-            <div class="tk-card tk-card-body">
-                <h1 class="h3">Mesa de ayuda</h1>
-                <p class="text-secondary">
-                    Reporta incidencias y consulta su estado. Inicia sesión con tu cuenta
-                    o regístrate si es la primera vez que entras.
-                </p>
-                <div class="d-flex flex-wrap gap-2">
-                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Iniciar sesión</a>
-                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light">Crear cuenta</a>
-                </div>
+    <!-- ===== SIN SESION: LA HOJA DE HOY, BIENVENIDA Y ACCESO ===== -->
+    <div class="tk-con-hoja">
+        <partial name="_HojaHoy" />
+        <div class="tk-portada">
+            <h1>Mesa de ayuda</h1>
+            <p>
+                Reporta incidencias y consulta su estado. Inicia sesión con tu cuenta
+                o regístrate si es la primera vez que entras.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-lg btn-primary">Iniciar sesión</a>
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-lg btn-light">Crear cuenta</a>
             </div>
         </div>
     </div>
@@ -43,45 +42,49 @@ else
         <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">Nuevo ticket</a>
     </div>
 
-    <!-- FRANJA DE RESUMEN: UN RECUADRO DIVIDIDO EN 4 (ver .tk-stats en site.css) -->
-    <div class="tk-stats">
-        <div class="tk-stat"><div class="tk-stat-label">Total</div><div class="tk-stat-value">@Model.Count</div></div>
-        <div class="tk-stat"><div class="tk-stat-label">Abiertos</div><div class="tk-stat-value">@Model.Count(t => t.Estado == "Abierto")</div></div>
-        <div class="tk-stat"><div class="tk-stat-label">En progreso</div><div class="tk-stat-value">@Model.Count(t => t.Estado == "En Progreso")</div></div>
-        <div class="tk-stat"><div class="tk-stat-label">Cerrados</div><div class="tk-stat-value">@Model.Count(t => t.Estado == "Cerrado")</div></div>
-    </div>
+    <div class="tk-con-hoja">
+        <partial name="_HojaHoy" />
+        <div>
+            <!-- RESUMEN: CADA CANTIDAD LLEVA AL LISTADO YA FILTRADO POR ESE ESTADO -->
+            <nav class="tk-filtros" aria-label="Tickets por estado">
+                <a class="tk-filtro" asp-controller="Tickets" asp-action="Index">Total <b>@Model.Count</b></a>
+                <a class="tk-filtro" asp-controller="Tickets" asp-action="Index" asp-route-estado="Abierto">Abiertos <b>@Model.Count(t => t.Estado == "Abierto")</b></a>
+                <a class="tk-filtro" asp-controller="Tickets" asp-action="Index" asp-route-estado="En Progreso">En progreso <b>@Model.Count(t => t.Estado == "En Progreso")</b></a>
+                <a class="tk-filtro" asp-controller="Tickets" asp-action="Index" asp-route-estado="Cerrado">Cerrados <b>@Model.Count(t => t.Estado == "Cerrado")</b></a>
+            </nav>
 
-    <!-- TICKETS RECIENTES -->
-    <div class="tk-card">
-        <div class="tk-card-header">
-            <h2>Recientes</h2>
-            <a asp-controller="Tickets" asp-action="Index" class="small">Ver todos</a>
-        </div>
-
-        @if (recientes.Count == 0)
-        {
-            <!-- ESTADO VACIO -->
-            <div class="tk-empty">
-                <h2>Aún no hay tickets</h2>
-                <p class="mb-0">Cuando se reporte una incidencia aparecerá aquí.</p>
+            <!-- TICKETS RECIENTES -->
+            <div class="tk-subtitulo">
+                <h2>Recientes</h2>
+                <a asp-controller="Tickets" asp-action="Index">Ver todos</a>
             </div>
-        }
-        else
-        {
-            <!-- CADA FILA ES UN ENLACE AL LISTADO COMPLETO -->
-            <ul class="tk-list">
-                @foreach (var t in recientes)
+            <div class="tk-card">
+                @if (recientes.Count == 0)
                 {
-                    <li>
-                        <a asp-controller="Tickets" asp-action="Index">
-                            <span class="tk-id">#@t.Id.ToString("D4")</span>
-                            <span class="tk-list-title">@t.Titulo</span>
-                            <span class="tk-priority tk-priority-@t.Prioridad.ToLower() d-none d-sm-inline-flex">@t.Prioridad</span>
-                            <span class="tk-status @ClaseEstado(t.Estado)">@t.Estado</span>
-                        </a>
-                    </li>
+                    <!-- ESTADO VACIO -->
+                    <div class="tk-empty">
+                        <h2>Aún no hay tickets</h2>
+                        <p class="mb-0">Cuando se reporte una incidencia aparecerá aquí.</p>
+                    </div>
                 }
-            </ul>
-        }
+                else
+                {
+                    <!-- CADA FILA ES UN ENLACE AL LISTADO COMPLETO -->
+                    <ul class="tk-list">
+                        @foreach (var t in recientes)
+                        {
+                            <li class="@(t.Estado == "Cerrado" ? "tk-cerrada" : "")">
+                                <a asp-controller="Tickets" asp-action="Index">
+                                    <partial name="_Hoja" model="t.FechaCreacion" />
+                                    <span class="tk-list-title">@t.Titulo</span>
+                                    <span class="tk-priority tk-priority-@t.Prioridad.ToLower()">@t.Prioridad</span>
+                                    <span class="tk-status @ClaseEstado(t.Estado)">@t.Estado</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
     </div>
 }
