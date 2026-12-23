@@ -57,19 +57,7 @@ namespace TicketsMVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // MUESTRA EL FORMULARIO CON LOS DATOS DEL TICKET
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id)
-        {
-            var ticket = await _service.ObtenerTicketPorIdAsync(id);
-            if (ticket == null)
-            {
-                return NotFound();
-            }
-            return View(ticket);
-        }
-
-        // GUARDA EL ESTADO Y LA PRIORIDAD (LLAMADO DESDE EL DETALLE Y DESDE LA PAGINA Edit)
+        // GUARDA EL ESTADO Y LA PRIORIDAD (LLAMADO DESDE EL MODAL DE DETALLE)
         // Solo se reciben esos dos campos: el texto del usuario no se puede cambiar
         [Authorize(Roles = "Admin")]
         [HttpPost]
