@@ -1,0 +1,15 @@
+@model DateTime
+@* HOJA DE CALENDARIO PEQUEÑA: MES ARRIBA Y DIA ABAJO *@
+@* SI LA FECHA ES DE OTRO AÑO, SE AÑADE AL MES ("dic 25") PARA NO CONFUNDIRLA *@
+@{
+    var es = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
+    string mes = Model.ToString("MMMM", es)[..3]; // LAS 3 PRIMERAS LETRAS: "diciembre" -> "dic"
+    if (Model.Year != DateTime.Now.Year)
+    {
+        mes += " " + Model.ToString("yy");
+    }
+}
+<time class="tk-hoja" datetime="@Model.ToString("yyyy-MM-dd")" title="@Model.ToString("dd/MM/yyyy")">
+    <span class="tk-hoja-mes">@mes</span>
+    <span class="tk-hoja-dia">@Model.Day</span>
+</time>
