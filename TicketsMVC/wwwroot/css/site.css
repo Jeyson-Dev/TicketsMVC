@@ -200,7 +200,19 @@ a.tk-stat[aria-current] .tk-stat-value { color: var(--tk-blue); }
 .tk-table tbody tr:hover > td { background: var(--tk-blue-soft); }
 /* TITULO + DESCRIPCION CORTADA CON "..." */
 .tk-title-cell { min-width: 200px; max-width: 380px; }
-.tk-title-cell strong { font-weight: 600; color: var(--tk-text); }
+/* EL TITULO ES UN BOTON QUE ABRE EL DETALLE, PERO SE VE COMO TEXTO */
+.tk-title-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tk-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tk-row-clickable:hover .tk-title-btn { color: var(--tk-blue); text-decoration: underline; }
+.tk-title-btn:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: 2px; border-radius: 2px; }
 .tk-title-cell small { display: block; color: var(--tk-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* NUMERO DEL TICKET (#0005) */
@@ -282,7 +294,7 @@ a.tk-stat[aria-current] .tk-stat-value { color: var(--tk-blue); }
 .field-validation-error { font-size: .85rem; }
 
 /* FOCO VISIBLE PARA TECLADO */
-.btn:focus-visible, .nav-link:focus-visible, .tk-row-clickable:focus-visible, a:focus-visible {
+.btn:focus-visible, .nav-link:focus-visible, a:focus-visible {
   outline: 2px solid #6ea8fe;
   outline-offset: 2px;
   box-shadow: none;
@@ -304,6 +316,9 @@ a.tk-stat:focus-visible { outline-color: var(--tk-blue); outline-offset: -3px; }
 .tk-fields { display: grid; grid-template-columns: 130px 1fr; gap: .55rem 1rem; margin: 0 0 1.25rem; }
 .tk-fields dt { color: var(--tk-muted); font-weight: 400; font-size: .9rem; }
 .tk-fields dd { margin: 0; overflow-wrap: anywhere; }
+.tk-fields .form-select { max-width: 220px; }
+/* ALINEA LA ETIQUETA CON EL CENTRO DE SU SELECTOR */
+.tk-fields dt:has(label) { align-self: center; }
 .tk-detail-desc {
   white-space: pre-wrap;        /* RESPETA LOS SALTOS DE LINEA DE LA DESCRIPCION */
   overflow-wrap: anywhere;
