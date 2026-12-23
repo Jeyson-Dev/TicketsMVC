@@ -1,0 +1,15 @@
+@page
+@* DESCARGAR LOS DATOS O ELIMINAR LA CUENTA *@
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "Datos personales";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+<p>Puedes descargar los datos personales de tu cuenta o eliminarla.</p>
+<form asp-page="DownloadPersonalData" method="post" class="mb-4">
+    <button class="btn btn-primary" type="submit">Descargar mis datos</button>
+</form>
+<p><strong>Eliminar la cuenta es permanente y no se puede deshacer.</strong></p>
+<a asp-page="DeletePersonalData" class="btn btn-danger">Eliminar mi cuenta</a>
