@@ -3,6 +3,8 @@
 @{
     // CONTROLADOR ACTUAL ("Home" o "Tickets"): SIRVE PARA MARCAR EN EL MENU LA PAGINA EN LA QUE ESTAS
     var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+    // LAS PAGINAS DE "TU CUENTA" SON DE IDENTITY: NO TIENEN CONTROLADOR, SINO UNA RUTA DE PAGINA
+    bool enCuenta = ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Account/Manage") == true;
 }
 <html lang="es">
 <head>
@@ -15,85 +17,81 @@
 
     <!-- ORDEN DE LOS ESTILOS: PRIMERO BOOTSTRAP Y LUEGO LOS NUESTROS PARA PODER SOBRESCRIBIRLO -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <!-- ICONOS DE BOOTSTRAP (SE CARGAN DESDE INTERNET): <i class="bi bi-nombre"></i> -->
-    <!-- Solo se usan en los botones de accion (editar, eliminar) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <!-- ESTILOS PROPIOS (COLORES, RECUADROS, TABLA, MODALES...) -->
+    <!-- ESTILOS PROPIOS (COLORES, LETRAS, HOJAS DE CALENDARIO, TABLA, MODALES...) -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <!-- ESTILOS AISLADOS DE CADA VISTA (ARCHIVOS .cshtml.css) -->
     <link rel="stylesheet" href="~/TicketsMVC.styles.css" asp-append-version="true" />
 </head>
 <body>
+    <!-- MENU: COLUMNA NEGRA A LA IZQUIERDA; EN TABLET Y CELULAR ES UNA BARRA ARRIBA CON BOTON HAMBURGUESA -->
     <header>
-        <!-- BARRA DE NAVEGACION -->
-        <!-- navbar-expand-md: SE MUESTRA COMPLETA DESDE TABLET; EN CELULAR SE CONVIERTE EN MENU HAMBURGUESA -->
-        <!-- navbar-dark: TEXTO E ICONOS CLAROS PORQUE EL FONDO ES OSCURO -->
-        <nav class="navbar navbar-expand-md navbar-dark tk-navbar">
-            <div class="container">
-                <!-- NOMBRE DE LA APLICACION, LLEVA AL INICIO -->
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TicketsMVC</a>
+        <nav class="navbar navbar-expand-lg navbar-dark tk-navbar" aria-label="Menú principal">
+            <!-- NOMBRE DE LA APLICACION, LLEVA AL INICIO -->
+            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TicketsMVC</a>
 
-                <!-- BOTON HAMBURGUESA (SOLO SE VE EN CELULAR) -->
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Abrir menú">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+            <!-- BOTON HAMBURGUESA (NO SE VE EN ESCRITORIO) -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu"
+                    aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                <!-- CONTENIDO DEL MENU: justify-content-between SEPARA IZQUIERDA Y DERECHA -->
-                <div class="navbar-collapse collapse justify-content-between">
-                    <!-- MENU PRINCIPAL (IZQUIERDA) -->
-                    <!-- flex-grow-1 OCUPA EL ESPACIO LIBRE Y EMPUJA EL LOGIN HACIA LA DERECHA -->
-                    <!-- "active" MARCA LA PAGINA ACTUAL CON UNA LINEA DEBAJO (ver .nav-link.active en site.css) -->
-                    <ul class="navbar-nav flex-grow-1 ms-md-4">
+            <div class="navbar-collapse collapse" id="menu">
+                <!-- "active" MARCA LA PAGINA ACTUAL (ver .nav-link.active en site.css) -->
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link @(controladorActual == "Home" ? "active" : "")" aria-current="@(controladorActual == "Home" ? "page" : null)" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(controladorActual == "Tickets" ? "active" : "")" aria-current="@(controladorActual == "Tickets" ? "page" : null)" asp-area="" asp-controller="Tickets" asp-action="Index">Tickets</a>
+                    </li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
                         <li class="nav-item">
-                            <a class="nav-link @(controladorActual == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                            <a class="nav-link @(enCuenta ? "active" : "")" aria-current="@(enCuenta ? "page" : null)" asp-area="Identity" asp-page="/Account/Manage/Index">Tu cuenta</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(controladorActual == "Tickets" ? "active" : "")" asp-area="" asp-controller="Tickets" asp-action="Index">Tickets</a>
-                        </li>
-                    </ul>
+                    }
+                </ul>
 
-                    <!--VISTA PARCIAL DE LOGIN (DERECHA)-->
-                    <partial name="_LoginPartial" />
-                </div>
+                <!-- VISTA PARCIAL DE LOGIN (ABAJO DEL MENU) -->
+                <partial name="_LoginPartial" />
             </div>
         </nav>
     </header>
 
-    <!-- CONTENIDO DE CADA PAGINA -->
-    <!-- tk-main CRECE PARA QUE EL FOOTER QUEDE SIEMPRE ABAJO -->
-    <main role="main" class="tk-main py-4">
-        <div class="container">
-            <!-- AVISO TRAS CREAR, GUARDAR O ELIMINAR -->
-            <!-- El controlador lo escribe en TempData["Mensaje"] y se muestra una sola vez -->
-            @if (TempData["Mensaje"] is string mensaje)
-            {
-                <div class="alert alert-dismissible tk-notice" id="aviso">
-                    <!-- role="status": EL LECTOR DE PANTALLA LEE EL TEXTO CUANDO CAMBIA -->
-                    <span role="status">@mensaje</span>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
-                </div>
-                <script>
-                    // SE VUELVE A ESCRIBIR EL TEXTO AL CARGAR PARA QUE EL LECTOR DE PANTALLA LO ANUNCIE
-                    window.addEventListener('load', function () {
-                        const texto = document.querySelector('#aviso [role="status"]');
-                        if (texto) texto.textContent = texto.textContent;
-                    });
-                </script>
-            }
+    <div class="tk-pagina">
+        <!-- CONTENIDO DE CADA PAGINA -->
+        <!-- tk-main CRECE PARA QUE EL FOOTER QUEDE SIEMPRE ABAJO -->
+        <main class="tk-main">
+            <div class="tk-contenido">
+                <!-- AVISO TRAS CREAR, GUARDAR O ELIMINAR -->
+                <!-- El controlador lo escribe en TempData["Mensaje"] y se muestra una sola vez -->
+                @if (TempData["Mensaje"] is string mensaje)
+                {
+                    <div class="alert alert-dismissible tk-notice" id="aviso">
+                        <!-- role="status": EL LECTOR DE PANTALLA LEE EL TEXTO CUANDO CAMBIA -->
+                        <span role="status">@mensaje</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+                    </div>
+                    <script>
+                        // SE VUELVE A ESCRIBIR EL TEXTO AL CARGAR PARA QUE EL LECTOR DE PANTALLA LO ANUNCIE
+                        window.addEventListener('load', function () {
+                            const texto = document.querySelector('#aviso [role="status"]');
+                            if (texto) texto.textContent = texto.textContent;
+                        });
+                    </script>
+                }
 
-            <!-- AQUI SE INSERTA LA VISTA QUE SE ESTA MOSTRANDO -->
-            @RenderBody()
-        </div>
-    </main>
+                <!-- AQUI SE INSERTA LA VISTA QUE SE ESTA MOSTRANDO -->
+                @RenderBody()
+            </div>
+        </main>
 
-    <!-- PIE DE PAGINA -->
-    <footer class="tk-footer">
-        <div class="container d-flex flex-wrap justify-content-between gap-2">
+        <!-- PIE DE PAGINA -->
+        <footer class="tk-footer">
             <span>&copy; 2026 TicketsMVC</span>
             <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
-        </div>
-    </footer>
+        </footer>
+    </div>
 
     <!-- SCRIPTS AL FINAL PARA QUE LA PAGINA CARGUE MAS RAPIDO -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
