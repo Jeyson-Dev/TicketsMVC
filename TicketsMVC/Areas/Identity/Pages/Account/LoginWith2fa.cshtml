@@ -1,0 +1,35 @@
+@page
+@* SEGUNDO PASO DEL LOGIN (SOLO SI EL USUARIO ACTIVO LA VERIFICACION EN DOS PASOS) *@
+@model LoginWith2faModel
+@{
+    ViewData["Title"] = "Verificación en dos pasos";
+}
+
+<div class="tk-auth">
+    <div class="tk-card tk-card-body">
+        <h1 class="h3 mb-2">@ViewData["Title"]</h1>
+        <p class="text-secondary mb-4">Escribe el código que muestra tu app de autenticación.</p>
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <input asp-for="RememberMe" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.TwoFactorCode" class="form-control" autocomplete="one-time-code" aria-required="true" placeholder="texto" />
+                <label asp-for="Input.TwoFactorCode"></label>
+                <span asp-validation-for="Input.TwoFactorCode" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input class="form-check-input" asp-for="Input.RememberMachine" />
+                <label class="form-check-label" asp-for="Input.RememberMachine"></label>
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Entrar</button>
+        </form>
+        <p class="text-center text-secondary small mt-4 mb-0">
+            ¿No tienes tu dispositivo?
+            <a id="recovery-code-login" asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">Usa un código de recuperación</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
