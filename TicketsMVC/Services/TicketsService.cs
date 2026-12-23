@@ -118,15 +118,18 @@ namespace TicketsMVC.Services
             return true;
         }
 
-        // ELIMINA UN TICKET SI EXISTE
-        public async Task EliminarTicketAsync(int id)
+        // ELIMINA UN TICKET (DEVUELVE false SI YA NO EXISTIA)
+        public async Task<bool> EliminarTicketAsync(int id)
         {
             var ticket = await _context.Tickets.FindAsync(id);
-            if (ticket != null)
+            if (ticket == null)
             {
-                _context.Tickets.Remove(ticket);
-                await _context.SaveChangesAsync();
+                return false;
             }
+
+            _context.Tickets.Remove(ticket);
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<List<Ticket>> ObtenerTicketsPorUsuarioAsync(string userId) => await _context.Tickets.Where(t => t.UsuarioId == userId).ToListAsync();
