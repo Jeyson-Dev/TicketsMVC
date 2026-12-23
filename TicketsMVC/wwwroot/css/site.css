@@ -120,6 +120,15 @@ a:hover { text-decoration: underline; }
 }
 .tk-card-header h2 { font-size: 1rem; margin: 0; }
 
+/* AVISO TRAS CREAR, GUARDAR O ELIMINAR UN TICKET */
+.tk-notice {
+  background: var(--tk-blue-soft);
+  border: 1px solid #b8cff0;
+  border-radius: var(--tk-radius);
+  color: var(--tk-heading);
+  margin-bottom: 1.25rem;
+}
+
 /* ENCABEZADO DE CADA PAGINA */
 .tk-page-header {
   display: flex;
@@ -262,6 +271,41 @@ a.tk-stat[aria-current] .tk-stat-value { color: var(--tk-blue); }
 /* EN UN BOTON SOLO-ICONO ESO LO DESCENTRA, ASI QUE SE ANULA AQUI. */
 .tk-icon-btn > i,
 .tk-icon-btn > i::before { display: block; line-height: 1; vertical-align: 0; }
+
+/* TARJETAS EN CELULAR: CADA FILA DE LA TABLA SE ACOMODA COMO UN BLOQUE */
+/* Titulo arriba; debajo estado, prioridad y fecha; al final numero y creador */
+@media (max-width: 767.98px) {
+  .tk-table thead { display: none; }
+  .tk-table, .tk-table tbody { display: block; }
+  .tk-table tbody tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas:
+      "titulo titulo    titulo  acciones"
+      "estado prioridad fecha   fecha"
+      "id     creador   creador creador";
+    align-items: center;
+    gap: .5rem .9rem;
+    padding: .9rem 1rem;
+    border-bottom: 1px solid var(--tk-border);
+  }
+  .tk-table tbody tr:last-child { border-bottom: 0; }
+  .tk-table tbody td { display: block; padding: 0; border: 0; min-width: 0; }
+  .tk-table tbody tr:hover > td { background: none; }
+
+  .tk-c-id        { grid-area: id; }
+  .tk-c-titulo    { grid-area: titulo; max-width: none; }
+  .tk-c-prioridad { grid-area: prioridad; }
+  .tk-c-estado    { grid-area: estado; }
+  .tk-c-fecha     { grid-area: fecha; }
+  .tk-c-creador   { grid-area: creador; overflow-wrap: anywhere; }
+  .tk-c-acciones  { grid-area: acciones; align-self: start; }
+  /* SIN ENCABEZADOS, EL CREADOR NECESITA SU ETIQUETA */
+  .tk-c-creador::before { content: "Creado por "; }
+
+  /* BOTON MAS GRANDE PARA EL DEDO */
+  .tk-actions .tk-icon-btn { width: 44px; height: 44px; }
+}
 
 /* ESTADO VACIO (cuando no hay tickets) */
 .tk-empty { text-align: center; padding: 3rem 1.5rem; color: var(--tk-muted); }
